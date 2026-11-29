@@ -1804,11 +1804,11 @@
       "ordinary_publication_reason": null,
       "provider": "Alta Autoridade para a Imigração (AAI)",
       "source": {
-        "source_url": "https://aai.gov.cv/noticias-aai/465-curso-de-lingua-portuguesa",
-        "provenance": "Project 05 canonical Resource CV-030 (PROV-AAI); evidence CUR-CV030-01, CUR-CV030-02, CUR-CV030-03 and CUR-CV030-04. The official edital and regulation govern over the conflicting Praia/Sal sentence in the announcement. Four municipalities: Santa Catarina de Santiago, Tarrafal de Santiago, Boa Vista and São Vicente; 25 places each. Foreign citizens and immigrants resident in Cabo Verde, age 18+, available for 18:30–20:00 classes three times weekly for 40 hours; valid identification and NIF required, diagnostic assessment excludes A2+; 1,000 CVE administrative registration fee after selection with possible substantiated exemption; certificate conditional on achievement and at least 75% attendance. Online applications close 2026-11-26 23:59 Cabo Verde time. Official edital: https://drive.google.com/file/d/1ZS-q-e-f9Ie_pBIYq_xEu1jhOS72sut7/view ; regulation: https://drive.google.com/file/d/1jgXyNJoC-1ZCpIREqKfov8VjKDTw_KsS/view . Verified 2026-11-22."
+        "source_url": "https://www.aai.gov.cv/noticias-aai/466-prorrogacao-de-prazo-concurso-para-a-selecao-de-candidatos-estrangeiros-e-imigrantes-para-o-curso-de-lingua-portuguesa-nivel-basico-a1",
+        "provenance": "Project 05 canonical Resource CV-030 (PROV-AAI); evidence CUR-CV030-01, CUR-CV030-02, CUR-CV030-03, CUR-CV030-04 and CUR-CV030-05. The official edital and regulation govern over the conflicting Praia/Sal sentence in the announcement. Four municipalities: Santa Catarina de Santiago, Tarrafal de Santiago, Boa Vista and São Vicente; 25 places each. Foreign citizens and immigrants resident in Cabo Verde, age 18+, available for 18:30–20:00 classes three times weekly for 40 hours; valid identification and NIF required, diagnostic assessment excludes A2+; 1,000 CVE administrative registration fee after selection with possible substantiated exemption; certificate conditional on achievement and at least 75% attendance. Original application deadline 2026-11-26 23:59 Cabo Verde time; official AAI extension notice sets the new deadline to 2026-12-06 23:59 Cabo Verde time. Project 05 review decision DEC-CV-030-20261128. Original AAI announcement: https://aai.gov.cv/noticias-aai/465-curso-de-lingua-portuguesa. Official edital: https://drive.google.com/file/d/1ZS-q-e-f9Ie_pBIYq_xEu1jhOS72sut7/view ; regulation: https://drive.google.com/file/d/1jgXyNJoC-1ZCpIREqKfov8VjKDTw_KsS/view . Original requirements verified 2026-11-22; deadline extension verified by Project 05 on 2026-11-28 against the official notice."
       },
-      "checked_at": "2026-11-22",
-      "end_date": "2026-11-26",
+      "checked_at": "2026-11-28",
+      "end_date": "2026-12-06",
       "media_manifest_title": "Portuguese Language Course — Basic A1 for Foreign Nationals and Immigrants",
       "media": {
         "asset": "assets/environment/praca-trainings-800.webp",
@@ -1826,7 +1826,7 @@
       },
       "card": {
         "attributes": {
-          "data-application-expires-at": "2026-11-27T01:00:00Z"
+          "data-application-expires-at": "2026-12-07T01:00:00Z"
         },
         "action_tags": null,
         "status": {

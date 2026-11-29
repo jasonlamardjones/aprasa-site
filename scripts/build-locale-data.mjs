@@ -3339,9 +3339,11 @@ if (ficaseR27Seen.size !== ficaseR27Fields.size) fail("r27 FICASE missing field"
 const aaiA1 = JSON.parse(readFileSync(path.join(LOCALE_DIR, "pt-overlay-aai-portuguese-a1-2026.source.json"), "utf8"));
 const aaiA1Id = "aai-portuguese-a1-2026";
 const aaiA1Revision = "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-22-r1";
+const aaiA1ExtensionRevision = "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-29-r2";
+const aaiA1ExtendedFields = new Set(["status", "requirements", "checked", "detail_checked"]);
 const aaiA1Fields = new Set(["title", "status", "meta", "body", "requirements", "good", "action", "checked", "detail_checked"]);
 const aaiA1Seen = new Set();
-if (aaiA1.source_revision !== aaiA1Revision || aaiA1.record_id !== aaiA1Id ||
+if (aaiA1.source_revision !== aaiA1ExtensionRevision || aaiA1.previous_source_revision !== aaiA1Revision || aaiA1.extension_locale_status !== "APPROVED" || aaiA1.extension_review_decision !== "DEC-CV-030-20261128" || aaiA1.extension_evidence_id !== "CUR-CV030-05" || aaiA1.record_id !== aaiA1Id ||
     aaiA1.project05_resource_id !== "CV-030" || aaiA1.provider_id !== "PROV-AAI" ||
     aaiA1.approved_attachment_sha256 !== "74a618cc01482b99636c683d0c3929adeaff2c6cd6ec30aa8722a702aa8138e6" ||
     aaiA1.rows?.length !== aaiA1Fields.size) fail("AAI A1 approved package provenance or row count changed");
@@ -3349,7 +3351,7 @@ for (const row of aaiA1.rows) {
   const prefix = `training.record.${aaiA1Id}.`;
   const field = row.key.startsWith(prefix) ? row.key.slice(prefix.length) : "";
   if (!aaiA1Fields.has(field) || aaiA1Seen.has(field) || seen.has(row.key) ||
-      row.record_id !== aaiA1Id || row.source_revision !== aaiA1Revision ||
+      row.record_id !== aaiA1Id || row.source_revision !== (aaiA1ExtendedFields.has(field) ? aaiA1ExtensionRevision : aaiA1Revision) ||
       row.scope_status !== "REQUIRED_FOR_PT_LAUNCH" || row.translation_status !== "APPROVED" ||
       typeof row.source_en !== "string" || !row.source_en.trim() ||
       typeof row.pt !== "string" || !row.pt.trim()) {
