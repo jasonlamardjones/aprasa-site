@@ -1,5 +1,5 @@
 {
-  "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-22-r1",
+  "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-29-r2",
   "record_id": "aai-portuguese-a1-2026",
   "project05_resource_id": "CV-030",
   "provider_id": "PROV-AAI",
@@ -17,9 +17,9 @@
     },
     {
       "key": "training.record.aai-portuguese-a1-2026.status",
-      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-22-r1",
-      "source_en": "Apply by 26 November 2026 · 23:59 Cabo Verde time",
-      "pt": "Candidaturas até 26 de novembro de 2026 · 23:59, hora de Cabo Verde",
+      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-29-r2",
+      "source_en": "Apply by 6 December 2026 · 23:59 Cabo Verde time",
+      "pt": "Candidaturas até 6 de dezembro de 2026 · 23:59, hora de Cabo Verde",
       "scope_status": "REQUIRED_FOR_PT_LAUNCH",
       "identity_policy": "TRANSLATE_NORMALLY",
       "record_id": "aai-portuguese-a1-2026",
@@ -47,9 +47,9 @@
     },
     {
       "key": "training.record.aai-portuguese-a1-2026.requirements",
-      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-22-r1",
-      "source_en": "Applicants must be at least 18 and available for after-work classes. Apply online by 11:59 p.m. Cabo Verde time on 26 November 2026.",
-      "pt": "Os candidatos devem ter pelo menos 18 anos e disponibilidade para frequentar aulas em horário pós-laboral. A candidatura deve ser submetida online até às 23:59, hora de Cabo Verde, de 26 de novembro de 2026.",
+      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-29-r2",
+      "source_en": "Applicants must be at least 18 and available for after-work classes. Apply online by 11:59 p.m. Cabo Verde time on 6 December 2026.",
+      "pt": "Os candidatos devem ter pelo menos 18 anos e disponibilidade para frequentar aulas em horário pós-laboral. A candidatura deve ser submetida online até às 23:59, hora de Cabo Verde, de 6 de dezembro de 2026.",
       "scope_status": "REQUIRED_FOR_PT_LAUNCH",
       "identity_policy": "TRANSLATE_NORMALLY",
       "record_id": "aai-portuguese-a1-2026",
@@ -77,9 +77,9 @@
     },
     {
       "key": "training.record.aai-portuguese-a1-2026.checked",
-      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-22-r1",
-      "source_en": "Checked 22 November 2026",
-      "pt": "Revisto em 22 de novembro de 2026",
+      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-29-r2",
+      "source_en": "Checked 28 November 2026",
+      "pt": "Revisto em 28 de novembro de 2026",
       "scope_status": "REQUIRED_FOR_PT_LAUNCH",
       "identity_policy": "TRANSLATE_NORMALLY",
       "record_id": "aai-portuguese-a1-2026",
@@ -87,13 +87,17 @@
     },
     {
       "key": "training.record.aai-portuguese-a1-2026.detail_checked",
-      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-22-r1",
-      "source_en": "Checked 22 November 2026 against the official AAI announcement, edital and regulation.",
-      "pt": "Revisto em 22 de novembro de 2026 com base no anúncio oficial da AAI, no edital e no regulamento.",
+      "source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-29-r2",
+      "source_en": "Checked 22 November 2026 against the official AAI announcement, edital and regulation. The application deadline extension was verified on 28 November 2026 against the official AAI extension notice.",
+      "pt": "Revisto em 22 de novembro de 2026 com base no anúncio oficial da AAI, no edital e no regulamento. A prorrogação do prazo de candidatura foi verificada em 28 de novembro de 2026 com base no aviso oficial de prorrogação da AAI.",
       "scope_status": "REQUIRED_FOR_PT_LAUNCH",
       "identity_policy": "TRANSLATE_NORMALLY",
       "record_id": "aai-portuguese-a1-2026",
       "translation_status": "APPROVED"
     }
-  ]
+  ],
+  "previous_source_revision": "P09-PT-TTO-AAI-PORTUGUESE-A1-2026-11-22-r1",
+  "extension_review_decision": "DEC-CV-030-20261128",
+  "extension_evidence_id": "CUR-CV030-05",
+  "extension_locale_status": "APPROVED"
 }
