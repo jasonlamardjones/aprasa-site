@@ -164,7 +164,8 @@ function translateText(text, enIndex, unmatched, locale) {
   if (!hit.trimmed) return encodeMinimal(hit.pt);
   const trimmedStart = text.length - text.trimStart().length;
   const leadingWs = text.slice(0, trimmedStart);
-  const trailingWs = text.slice(trimmedStart + hit.matchedText.length);
+  // A decoded locale match is not an offset into the raw HTML text.
+  const trailingWs = text.slice(text.trimEnd().length);
   return leadingWs + encodeMinimal(hit.pt) + trailingWs;
 }
 
