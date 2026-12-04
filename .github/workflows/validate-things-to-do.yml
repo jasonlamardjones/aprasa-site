@@ -43,6 +43,9 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Minimal Upcoming Events candidate contracts and static output
+        run: node --test scripts/test-things-to-do-upcoming.mjs
+
       # Regression coverage for bounded CodeQL #1/#2 security fixes.
       - name: CodeQL bounded fact HTML and QA summary regression tests
         run: node scripts/test-codeql-bounded.mjs

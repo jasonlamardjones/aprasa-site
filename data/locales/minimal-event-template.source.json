@@ -1,0 +1,58 @@
+{
+  "source_revision": "P09-PT-TTD-MINIMAL-EVENT-LISTING-2026-12-04-r1",
+  "template_status": "approved",
+  "template": {
+    "keys": {
+      "mediaLabel": "system.media_fallback.label",
+      "mediaNote": "system.media_fallback.note"
+    },
+    "dateLocales": {
+      "en": "en-GB",
+      "pt": "pt-PT"
+    },
+    "labels": {
+      "date": {
+        "en": "Date",
+        "pt": "Data"
+      },
+      "dates": {
+        "en": "Dates",
+        "pt": "Datas"
+      },
+      "venue": {
+        "en": "Venue",
+        "pt": "Local"
+      },
+      "checked": {
+        "en": "Checked",
+        "pt": "Revisto em"
+      },
+      "eventSource": {
+        "en": "View event information",
+        "pt": "Ver informações sobre o evento"
+      },
+      "organizerSource": {
+        "en": "View organizer information",
+        "pt": "Ver informações da organização"
+      }
+    },
+    "sourceTypes": {
+      "event": [
+        "official-event-listing"
+      ],
+      "organizer": [
+        "official-organizer-page"
+      ]
+    }
+  },
+  "template_sha256": "7e7e720f9c99687e583c95897124e45dc5759d4a55fcfb410ca1987746458715",
+  "heading": {
+    "key": "home.things.upcoming_events.heading",
+    "source_en": "Upcoming Events",
+    "pt": "Próximos eventos",
+    "source_revision": "P09-PT-TTD-MINIMAL-EVENT-LISTING-2026-12-04-r1",
+    "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+    "identity_policy": "TRANSLATE_NORMALLY",
+    "translation_status": "APPROVED"
+  }
+}

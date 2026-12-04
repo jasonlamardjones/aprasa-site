@@ -498,7 +498,7 @@ const addSynthB = ({ data, manifest }) => {
 // validators on the same packets and requires the same verdict from both.
 // ===========================================================================
 const SCHEMA_KEYWORDS = new Set(['$schema', '$id', 'title', 'type', 'const', 'enum', 'required', 'properties',
-  'additionalProperties', 'items', 'minItems', 'minLength', 'maxLength', 'pattern', 'oneOf', 'not', 'default']);
+  'additionalProperties', 'items', 'minItems', 'minLength', 'maxLength', 'pattern', 'oneOf', 'not', 'default', 'allOf', 'anyOf', 'if', 'then', 'else']);
 const jsonEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function schemaTypeOf(v) {
   if (v === null) return 'null';
@@ -528,6 +528,12 @@ function schemaErrors(value, schema, pointer = '#', errors = []) {
       if (schema.properties && Object.hasOwn(schema.properties, key)) schemaErrors(child, schema.properties[key], `${pointer}.${key}`, errors);
       else if (schema.additionalProperties === false) errors.push(`${pointer}: unexpected field ${key}`);
     }
+  }
+  if ('allOf' in schema) for (const sub of schema.allOf) schemaErrors(value, sub, pointer, errors);
+  if ('anyOf' in schema && !schema.anyOf.some(sub=>schemaErrors(value, sub, pointer, []).length===0)) errors.push(`${pointer}: anyOf`);
+  if ('if' in schema) {
+    const branch=schemaErrors(value, schema.if, pointer, []).length===0 ? schema.then : schema.else;
+    if (branch) schemaErrors(value, branch, pointer, errors);
   }
   if ('oneOf' in schema) {
     const matches = schema.oneOf.filter((sub) => schemaErrors(value, sub, pointer, []).length === 0).length;

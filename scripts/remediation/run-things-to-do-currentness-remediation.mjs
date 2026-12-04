@@ -21,7 +21,10 @@ import {
   parseRemoteBranchProbe,
   parseValidatorDriftIds,
   resolvePreviewTransition,
+  upcomingExpiryProof,
 } from './lib/things-to-do-currentness-remediation.mjs';
+import { loadUpcomingInputs } from '../lib/things-to-do-upcoming.mjs';
+import { t } from '../lib/locale.mjs';
 import { FAILURE_SIGNAL } from './lib/phase2b-failure-signal.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -355,6 +358,10 @@ const homeRegionIds = homeRegionAuthorizedIds({
   previewBefore: previewTransition.previewBefore,
   previewAfter: previewTransition.previewAfter,
 });
+const upcomingProof = upcomingExpiryProof({
+  records: canonicalRecords(root), ...loadUpcomingInputs(root),
+  fromAsOf: trackedAsOf, toAsOf: auth.asOf, t,
+});
 const stagingRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aprasa-phase2b-stage-'));
 let promotion = null;
 let committed = false;
@@ -378,6 +385,7 @@ try {
       fs.readFileSync(path.join(stagingRoot, file), 'utf8'),
       homeRegionIds,
       file,
+      upcomingProof[file === 'index.html' ? 'en' : 'pt'],
     );
   }
   const validations = runIncumbentValidators(stagingRoot, auth.asOf);

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { isMinimal, minimalProblems, loadUpcomingInputs, verifiedTemplate, selectUpcoming } from './things-to-do-upcoming.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -201,7 +202,7 @@ const NUM_OR_NULL = leaf('number', 'null');
 const BOOL_NULL = leaf('boolean', 'null');
 
 export const PUBLIC_EVENT_SHAPE = obj({
-  id: STR, kind: STR, title: STR, provider: STR, summary: STR, category: STR,
+  presentation_profile: STR, id: STR, kind: STR, title: STR, provider: STR, summary: STR, category: STR,
   location: obj({ name: STR, locality: STR, street: STR }),
   source_url: STR_NULL,
   source_reference: obj({ version: NUM, kind: STR, evidence_ref: STR }),
@@ -491,6 +492,7 @@ function slugifyFactLabel(label = '') {
 }
 
 export function requiredPtKeys(event) {
+  if (isMinimal(event)) return [];
   if (!event?.id) return [];
   const prefix = `event.${event.id}`;
   const keys = [
@@ -517,6 +519,7 @@ export function requiredPtKeys(event) {
 }
 
 export function requiredLocaleRows(event) {
+  if (isMinimal(event)) return new Map();
   if (!event?.id) return new Map();
   const prefix = `event.${event.id}`;
   const rows = new Map([
@@ -691,7 +694,7 @@ export function expectedDryRunChangedFiles(packet, { root = ROOT } = {}) {
   const files = [
     'data/things-to-do-events.json',
     'internal/provider-media-manifest.json',
-    'data/locales/locale-data.generated.json',
+    ...(!isMinimal(packet.event) ? ['data/locales/locale-data.generated.json'] : []),
     'index.html',
     'pt/index.html',
     'sitemap.xml',
@@ -745,15 +748,26 @@ export function validatePacket(packet, { root = ROOT, checkRepository = true } =
 
   const event = packet?.event ?? {};
   const requiredEventFields = [
-    'id', 'kind', 'title', 'provider', 'summary', 'category', 'location',
+    'id', 'kind', 'title', ...(isMinimal(event) ? [] : ['provider', 'summary']), 'category', 'location',
     'source_type', 'checked_at', 'publication_state',
-    'media_policy', 'media_manifest_title', 'detail_page', 'display', 'detail', 'seo'
+    'media_policy', 'media_manifest_title', 'detail_page', ...(isMinimal(event) ? [] : ['display', 'detail', 'seo'])
   ];
   for (const field of requiredEventFields) {
     const value = event[field];
     if (value == null || value === '') {
       issues.push(issue('INVALID_INPUT', 'Project 04', `event.${field} is required`, `event.${field}`, 'RECEIVED'));
     }
+  }
+
+  if (event.presentation_profile !== undefined && !isMinimal(event)) issues.push(issue('INVALID_INPUT', 'Project 04', 'Unknown event presentation profile', 'Supported event profile', 'RECEIVED'));
+  if (isMinimal(event)) {
+    for (const problem of minimalProblems(event)) issues.push(issue('INVALID_INPUT','Project 04',problem,'Minimal class record','RECEIVED'));
+    try {
+      const inputs = loadUpcomingInputs(root);
+      verifiedTemplate(inputs.template);
+      if (!selectUpcoming([event], inputs.clearances, packet.control?.as_of).records.length) issues.push(issue('BLOCKED_OWNER_APPROVAL','Project 25','Exact minimal-event factual clearance required','Separate Project 25 clearance','GOVERNANCE_CHECKED'));
+    } catch { issues.push(issue('BLOCKED_LOCALIZATION','Project 09','Fixed minimal template input is unresolved','Exact approved template package','GOVERNANCE_CHECKED')); }
+    if (packet.localization?.pt_status !== 'not_required' || packet.localization?.new_strings_required !== false || Object.keys(packet.localization?.pt_values ?? {}).length) issues.push(issue('BLOCKED_LOCALIZATION','Project 09','Minimal profile uses only approved shared template, no per-item prose','Shared exact template','GOVERNANCE_CHECKED'));
   }
 
   if (event.id && !ID.test(event.id)) {
@@ -873,7 +887,7 @@ export function validatePacket(packet, { root = ROOT, checkRepository = true } =
       issues.push(issue('INVALID_INPUT', 'Project 04', `media.${field} is invalid`, `media.${field}`, 'RECEIVED'));
     }
   }
-  if (realWrite) {
+  if (realWrite && !isMinimal(event)) {
     const approvedPackage = localization.approved_package;
     if (!isObject(approvedPackage)
       || typeof approvedPackage.package_id !== 'string'
@@ -962,7 +976,7 @@ export function validatePacket(packet, { root = ROOT, checkRepository = true } =
     }
     const approvedManifest = media.approved_manifest;
     const manifestFields = [
-      'section', 'title', 'provider', 'source_url', 'media_type', 'media_state',
+      'section', 'title', ...(isMinimal(event) && event.provider === undefined ? [] : ['provider']), 'source_url', 'media_type', 'media_state',
       'media_source', 'media_asset', 'fallback_category', 'fallback_reason',
       'media_provenance', 'media_asset_source_url', 'media_checked_date', 'media_alt'
     ];
@@ -1051,7 +1065,7 @@ export function expectedChangedFiles(packet) {
   if (packet.media.supplied_asset) files.push(packet.media.local_asset);
   if (packet.localization.pt_status === 'approved') files.push(`data/locales/pt-overlay-event-${id}.source.json`);
   if (packet.control.real_write === true) {
-    files.push('data/locales/locale-data.generated.json');
+    if (!isMinimal(packet.event)) files.push('data/locales/locale-data.generated.json');
     files.push(`automation/things-to-do/runs/${id}.json`);
     files.push(`automation/things-to-do/runs/${id}.md`);
   }

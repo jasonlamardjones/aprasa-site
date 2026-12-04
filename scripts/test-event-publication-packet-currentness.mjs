@@ -556,6 +556,8 @@ function validatorOn(items, asOf = MONTH_FIXTURE_AS_OF) {
     fs.mkdirSync(path.join(dir, 'data'));
     writeJson(path.join(dir, 'data', 'things-to-do-events.json'), { version: 1, records: items });
     fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>fixture</title>\n');
+    fs.mkdirSync(path.join(dir, 'pt'));
+    fs.copyFileSync(path.join(dir, 'index.html'), path.join(dir, 'pt', 'index.html'));
     const result = run(dir, [CURRENTNESS_VALIDATOR, `--as-of=${asOf}`], { allowFailure: true });
     return { status: result.status, out: `${result.stdout}${result.stderr}` };
   } finally {
@@ -605,6 +607,8 @@ record('the helper agrees with the canonical validator across the committed corp
       fs.mkdirSync(path.join(dir, 'data'));
       writeJson(path.join(dir, 'data', 'things-to-do-events.json'), readJson(path.join(ROOT, 'data', 'things-to-do-events.json')));
       fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(dir, 'index.html'));
+      fs.mkdirSync(path.join(dir, 'pt'));
+      fs.copyFileSync(path.join(ROOT, 'pt', 'index.html'), path.join(dir, 'pt', 'index.html'));
       const result = run(dir, [CURRENTNESS_VALIDATOR, `--as-of=${day}`], { allowFailure: true });
       const validatorSaysBlocking = /^\s*REVIEW-DUE /m.test(`${result.stdout}${result.stderr}`);
       if (publicationBlockingReviewDue(items, day) !== validatorSaysBlocking) {

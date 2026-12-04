@@ -10,8 +10,10 @@
     "event": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "kind", "title", "provider", "summary", "category", "location", "source_url", "source_type", "checked_at", "publication_state", "media_policy", "media_manifest_title", "detail_page", "display", "detail", "seo"],
+      "required": ["id", "kind", "title", "category", "location", "source_url", "source_type", "checked_at", "publication_state", "media_policy", "media_manifest_title", "detail_page"],
+      "allOf": [{"if": {"required": ["presentation_profile"], "properties": {"presentation_profile": {"const": "minimal-event"}}}, "then": {"required": ["start_date", "end_date"], "not": {"anyOf": [{"required": ["summary"]}, {"required": ["display"]}, {"required": ["detail"]}, {"required": ["seo"]}, {"required": ["card_action"]}, {"required": ["start_datetime"]}, {"required": ["end_datetime"]}]}}, "else": {"required": ["id", "kind", "title", "provider", "summary", "category", "location", "source_url", "source_type", "checked_at", "publication_state", "media_policy", "media_manifest_title", "detail_page", "display", "detail", "seo"]}}],
       "properties": {
+        "presentation_profile": { "const": "minimal-event" },
         "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
         "kind": { "const": "dated-event" },
         "title": { "type": "string", "minLength": 1 },

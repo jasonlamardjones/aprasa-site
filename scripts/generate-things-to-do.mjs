@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { isMinimal, minimalProblems, loadUpcomingInputs, selectUpcoming, renderUpcoming, replaceUpcoming, fixedMinimalValues, publicationClearanceValid } from './lib/things-to-do-upcoming.mjs';
+
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { t, hasKey } from './lib/locale.mjs';
@@ -267,6 +269,14 @@ function detailMediaClass(record) {
 // locale "en" every field below is the JSON's own English value, so the
 // English generation path has no dependency on the locale overlay at all.
 function localizeRecord(record) {
+  if (isMinimal(record)) {
+    const errors = minimalProblems(record); if (errors.length) throw Error(errors.join('; '));
+    const v = fixedMinimalValues(record, locale, t, upcomingInputs.template);
+    return { title:v.title, summary:null, displayStatus:v.date, displayMeta:v.venue, displayChecked:v.checked,
+      mediaAlt:null, cardActionLabel:null, goodToKnow:null, detailBody:null, accessNotice:null,
+      detailChecked:v.checked, actionLabel:v.sourceLabel, seoDescription:null, seoTitle:v.title,
+      facts:[{label:v.dateLabel,value:v.date},{label:v.locationLabel,value:`${v.venue} · ${v.locality}`}] };
+  }
   // A record backed by a restricted source_reference is NO_CTA: restricted
   // evidence is never a public destination. build-all does not run the
   // validators, so the generator refuses the shape itself.
@@ -395,7 +405,7 @@ function renderSchema(record, loc, expired) {
       '@type': RECURRING_VENUE_SCHEMA_TYPE,
       name: loc.title,
       url: `https://aprasa.org/${localeRoutePrefix()}${record.detail_page}`,
-      description: loc.summary,
+      ...(loc.summary != null ? { description: loc.summary } : {}),
       inLanguage: locale === 'pt' ? 'pt-PT' : 'en',
       isPartOf: { '@type': 'WebSite', name: 'A PRASA', url: 'https://aprasa.org/' },
     }, null, 2);
@@ -406,7 +416,7 @@ function renderSchema(record, loc, expired) {
     '@type': record.seo?.schema_type ?? 'Event',
     name: loc.title,
     url: `https://aprasa.org/${localeRoutePrefix()}${record.detail_page}`,
-    description: loc.summary,
+    ...(loc.summary != null ? { description: loc.summary } : {}),
     // Schema.org EventStatusType has no "completed" value; omit eventStatus
     // for expired events rather than emit an invalid enumeration member.
     // A record carrying an access disclosure has unconfirmed availability, so it
@@ -422,7 +432,7 @@ function renderSchema(record, loc, expired) {
         ...(record.location?.locality ? { addressLocality: record.location.locality } : {})
       }
     },
-    organizer: { '@type': 'Organization', name: record.provider }
+    ...(record.provider ? { organizer: { '@type': 'Organization', name: record.provider } } : {})
   };
 
   if (record.start_datetime) schema.startDate = record.start_datetime;
@@ -573,7 +583,7 @@ function renderDetailPage(record, loc) {
   const goodToKnow = loc.goodToKnow ? `\n      <h2>${escapeHtml(CHROME.goodToKnowHeading)}</h2>\n      ${renderBodyParagraphs(loc.goodToKnow, '      ')}` : '';
   const action = loc.actionLabel ? `\n      <a class="dialog-link" href="${escapeHtml(publicActionUrl(record))}" target="_blank" rel="noopener noreferrer">${escapeHtml(loc.actionLabel)} <span aria-hidden="true">↗</span></a>` : '';
 
-  return `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="${locale}">
 <head>
 <meta charset="utf-8">
@@ -660,6 +670,10 @@ ${renderDetailBreadcrumb(links)}${renderHomeSectionReturn(links)}    <article cl
 </body>
 </html>
 `;
+  if (!isMinimal(record)) return html;
+  return html.replace(/^<meta (?:name="description"|property="og:description"|name="twitter:description")[^>]*>\n/gm, '')
+    .replace(/^      <p class="provider"><\/p>\n/gm, '')
+    .replace(/      <h2>[^<]*<\/h2>\n      <p><\/p>\n/, '');
 }
 
 // --- Things-to-Do collection hub -------------------------------------------
@@ -862,6 +876,7 @@ ${renderHubSchema()}
 // whatever Home currently contains. This keeps repeated/later runs
 // idempotent even after earlier runs have expired-and-emptied a slot.
 function replaceGeneratedEvent(homeHtml, record, loc) {
+  if (isMinimal(record)) return homeHtml;
   const beginMarker = `<!-- BEGIN GENERATED EVENT: ${record.id} -->`;
   const endMarker = `<!-- END GENERATED EVENT: ${record.id} -->`;
   const beginIndex = homeHtml.indexOf(beginMarker);
@@ -883,6 +898,14 @@ function replaceGeneratedEvent(homeHtml, record, loc) {
   const body = homePreview.has(record.id) ? `\n${renderHomeArticle(record, loc)}\n        ` : '';
   return homeHtml.slice(0, contentStart) + body + homeHtml.slice(endIndex);
 }
+
+const upcomingInputs = loadUpcomingInputs(root);
+const upcomingSelection = selectUpcoming(records, upcomingInputs.clearances, asOf);
+for (const r of records.filter(isMinimal)) {
+  if (!['published','expired'].includes(r.publication_state)||!publicationClearanceValid(r,upcomingInputs.clearances)) throw Error(`MINIMAL_PUBLICATION_CLEARANCE_REQUIRED: ${r.id}`);
+  for (const l of ['en','pt']) fixedMinimalValues(r,l,t,upcomingInputs.template);
+}
+const upcomingBody = renderUpcoming(upcomingSelection, locale, t, upcomingInputs.template);
 
 const selected = requestedId ? records.filter((record) => record.id === requestedId) : records;
 if (requestedId && selected.length !== 1) {
@@ -945,6 +968,8 @@ for (const record of selected) {
     console.log(`Prepared ${record.id} (${locale}): ${disposition}`);
   }
 }
+
+if (homeExists) homeHtml = replaceUpcoming(homeHtml, upcomingBody);
 
 if (write && homeExists) {
   fs.writeFileSync(homePath, homeHtml);

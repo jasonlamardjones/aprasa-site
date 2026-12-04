@@ -259,10 +259,13 @@ if (createHash('sha256').update(haliotisRaw).digest('hex') !== '80aa93ab04b80218
 // r31 (50 Anos access disclosure) likewise adds exactly two REQUIRED_FOR_PT_LAUNCH keys outside the per-event lane.
 const SINERGIA_R29_ROWS = 2 + 2;
 const AAI_A1_ROWS = 9;
-if (keys.length !== 1000 + SINERGIA_R29_ROWS + AAI_A1_ROWS + eventDeltaRequired + eventDeltaUnchanged) fail(`expected ${1000 + SINERGIA_R29_ROWS + AAI_A1_ROWS + eventDeltaRequired + eventDeltaUnchanged} total keys including approved event deltas and AAI A1, got ${keys.length}`);
+const UPCOMING_HEADING_ROWS = 1;
+const upcomingHeading = data.keys['home.things.upcoming_events.heading'];
+if (upcomingHeading?.en !== 'Upcoming Events' || upcomingHeading?.pt !== 'Próximos eventos' || upcomingHeading?.source_revision !== 'P09-PT-TTD-MINIMAL-EVENT-LISTING-2026-12-04-r1' || upcomingHeading?.translation_status !== 'APPROVED') fail('Upcoming-events heading differs from the exact approved P09 row');
+if (keys.length !== 1000 + SINERGIA_R29_ROWS + AAI_A1_ROWS + UPCOMING_HEADING_ROWS + eventDeltaRequired + eventDeltaUnchanged) fail(`expected ${1000 + SINERGIA_R29_ROWS + AAI_A1_ROWS + UPCOMING_HEADING_ROWS + eventDeltaRequired + eventDeltaUnchanged} total keys including approved event deltas and AAI A1, got ${keys.length}`);
 const required = keys.filter((k) => k.scope_status === "REQUIRED_FOR_PT_LAUNCH");
 const unchanged = keys.filter((k) => k.scope_status === "INTENTIONALLY_UNCHANGED");
-if (required.length !== 970 + SINERGIA_R29_ROWS + AAI_A1_ROWS + eventDeltaRequired) fail(`expected ${970 + SINERGIA_R29_ROWS + AAI_A1_ROWS + eventDeltaRequired} REQUIRED_FOR_PT_LAUNCH keys, got ${required.length}`);
+if (required.length !== 970 + SINERGIA_R29_ROWS + AAI_A1_ROWS + UPCOMING_HEADING_ROWS + eventDeltaRequired) fail(`expected ${970 + SINERGIA_R29_ROWS + AAI_A1_ROWS + UPCOMING_HEADING_ROWS + eventDeltaRequired} REQUIRED_FOR_PT_LAUNCH keys, got ${required.length}`);
 if (unchanged.length !== 30 + eventDeltaUnchanged) fail(`expected ${30 + eventDeltaUnchanged} INTENTIONALLY_UNCHANGED keys, got ${unchanged.length}`);
 // Original approved r1 nine-row payload digest: 4822103a8dab564e74c0562c21623430f19e60e26f85de5873560de1762c0230
 // An independent digest of the approved r2 nine-row payload pins the

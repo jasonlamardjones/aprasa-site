@@ -2,11 +2,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { currentnessState, reviewDueFrom, EXPIRED, REVIEW_DUE } from './lib/things-to-do-currentness.mjs';
 
+import { inspectUpcomingRegion } from './lib/things-to-do-upcoming.mjs';
+
 const root = process.cwd();
 const input = path.join(root, 'data', 'things-to-do-events.json');
 const indexPath = path.join(root, 'index.html');
 const records = JSON.parse(fs.readFileSync(input, 'utf8')).records;
 const indexHtml = fs.readFileSync(indexPath, 'utf8');
+const homes = [indexHtml, fs.readFileSync(path.join(root, 'pt/index.html'), 'utf8')];
+let upcomingIds;
+try {
+  upcomingIds = new Set(homes.flatMap(html => inspectUpcomingRegion(html)?.ids ?? []));
+  const canonicalIds = new Set(records.map(r => r.id));
+  if ([...upcomingIds].some(id => !canonicalIds.has(id))) throw Error('UPCOMING_UNKNOWN_CANONICAL_ID');
+} catch (error) {
+  // Structural ambiguity is not a deterministic expiry finding. Keep it out
+  // of the Phase 2B drift grammar and exit 1 repair authorization.
+  console.error(`Currentness structure invalid: ${error.message}`);
+  process.exit(2);
+}
 
 // Matches scripts/generate-things-to-do.mjs's escapeHtml() exactly: the
 // generator always HTML-escapes record.title before emitting it into <h3>,
@@ -69,7 +83,7 @@ for (const record of records) {
 
   if (state !== EXPIRED) continue;
 
-  const appearsOnHome = indexHtml.includes(`<h3>${escapeHtml(record.title)}</h3>`);
+  const appearsOnHome = upcomingIds.has(record.id) || homes.some(html => html.includes(`<h3>${escapeHtml(record.title)}</h3>`));
   if (appearsOnHome) {
     const reason = record.publication_state === 'expired'
       ? 'publication_state "expired"'

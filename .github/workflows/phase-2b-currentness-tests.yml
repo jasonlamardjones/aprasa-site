@@ -69,3 +69,6 @@ jobs:
       # expiry in a sandbox. Creates no GitHub issue and touches no tracked file.
       - name: Preview-backfill integration tests
         run: node scripts/remediation/test-things-to-do-currentness-preview-backfill.mjs
+
+      - name: Upcoming Events expiry containment integration tests
+        run: node --test scripts/remediation/test-things-to-do-upcoming-expiry.mjs
