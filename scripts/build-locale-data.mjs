@@ -3681,6 +3681,13 @@ for (const row of fiftyR32.rows ?? []) {
 if (fiftyR32Seen.size !== fiftyR32Keys.length) fail("r32 50 Anos missing a target key");
 
 // Aggregate tallies, read off the finished key map that is about to be written.
+// Exact one-row P09 heading approval. The class template body remains a separate input.
+const minimalTemplateSource = JSON.parse(readFileSync(path.join(ROOT, 'data/locales/minimal-event-template.source.json'), 'utf8'));
+const upcomingHeading = minimalTemplateSource.heading;
+if (upcomingHeading?.key !== 'home.things.upcoming_events.heading' || upcomingHeading.source_en !== 'Upcoming Events' || upcomingHeading.pt !== 'Próximos eventos' || upcomingHeading.source_revision !== 'P09-PT-TTD-MINIMAL-EVENT-LISTING-2026-12-04-r1' || upcomingHeading.translation_status !== 'APPROVED' || upcomingHeading.scope_status !== 'REQUIRED_FOR_PT_LAUNCH' || upcomingHeading.identity_policy !== 'TRANSLATE_NORMALLY') fail('Unapproved upcoming-events heading');
+if (Object.hasOwn(keys, upcomingHeading.key)) fail('Upcoming-events heading namespace collision');
+keys[upcomingHeading.key] = { ...upcomingHeading, en: upcomingHeading.source_en, record_id: null, context_notes: '', linguistic_notes: '' };
+
 const assembled = (() => {
   const values = Object.values(keys);
   const tally = { total: values.length, required: 0, unchanged: 0, approved: 0 };

@@ -92,6 +92,36 @@ const AUTHORED_DETAIL_PAGES = [
   'things-to-do/street-art-mindelo/index.html',
 ];
 
+function restoreHomeHubCta(home) {
+  const shelfOpen = '<section class="shelf" id="things-to-do"';
+  const shelfStart = home.indexOf(shelfOpen);
+  if (shelfStart === -1) {
+    throw new Error('enableHub: Home Things-to-Do shelf not found — update this helper');
+  }
+  // Match the container/shelf close, not the grid/container/shelf triple:
+  // the approved empty Upcoming Events slot sits after the grid.
+  const anchor = '    </div>\n  </section>';
+  const anchorAt = home.indexOf(anchor, shelfStart);
+  if (anchorAt === -1) {
+    throw new Error('enableHub: Home Things-to-Do section anchor not found — update this helper');
+  }
+  // The anchor's own </section> must be the shelf's closing tag; anything else
+  // means the match belongs to a later section.
+  if (home.indexOf('</section>', shelfStart) !== anchorAt + anchor.indexOf('</section>')) {
+    throw new Error('enableHub: Home Things-to-Do section anchor is not the shelf close — update this helper');
+  }
+  const restored =
+    home.slice(0, anchorAt) +
+    HOME_HUB_CTA + anchor +
+    home.slice(anchorAt + anchor.length);
+  // Prove the restored call to action really is inside the shelf.
+  const ctaAt = restored.indexOf(HOME_HUB_CTA.trim());
+  if (ctaAt < shelfStart || ctaAt > restored.indexOf('</section>', shelfStart)) {
+    throw new Error('enableHub: restored Home call to action landed outside the Things-to-Do shelf');
+  }
+  return restored;
+}
+
 function enableHub(dir) {
   const file = path.join(dir, 'scripts', 'lib', 'things-to-do-collection.mjs');
   const source = fs.readFileSync(file, 'utf8');
@@ -115,30 +145,7 @@ function enableHub(dir) {
   // located first and the sequence is accepted only as that shelf's own close.
   const homeFile = path.join(dir, 'index.html');
   const home = fs.readFileSync(homeFile, 'utf8');
-  const shelfOpen = '<section class="shelf" id="things-to-do"';
-  const shelfStart = home.indexOf(shelfOpen);
-  if (shelfStart === -1) {
-    throw new Error('enableHub: Home Things-to-Do shelf not found — update this helper');
-  }
-  const anchor = '      </div>\n    </div>\n  </section>';
-  const anchorAt = home.indexOf(anchor, shelfStart);
-  if (anchorAt === -1) {
-    throw new Error('enableHub: Home Things-to-Do section anchor not found — update this helper');
-  }
-  // The anchor's own </section> must be the shelf's closing tag; anything else
-  // means the match belongs to a later section.
-  if (home.indexOf('</section>', shelfStart) !== anchorAt + anchor.indexOf('</section>')) {
-    throw new Error('enableHub: Home Things-to-Do section anchor is not the shelf close — update this helper');
-  }
-  const restored =
-    home.slice(0, anchorAt) +
-    `      </div>\n${HOME_HUB_CTA}    </div>\n  </section>` +
-    home.slice(anchorAt + anchor.length);
-  // Prove the restored call to action really is inside the shelf.
-  const ctaAt = restored.indexOf(HOME_HUB_CTA.trim());
-  if (ctaAt < shelfStart || ctaAt > restored.indexOf('</section>', shelfStart)) {
-    throw new Error('enableHub: restored Home call to action landed outside the Things-to-Do shelf');
-  }
+  const restored = restoreHomeHubCta(home);
   fs.writeFileSync(homeFile, restored);
 
   // 3. The breadcrumb on the two hand-authored detail pages.
@@ -267,6 +274,33 @@ function publishFiftyAnosFixture(dir) {
   const record = doc.records.find((item) => item.id === FIFTY_ANOS_ID);
   record.publication_state = 'published';
   fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
+}
+
+// Targeted shelf-anchor regression. Synthetic HTML only; never changes Home.
+{
+  const slot = '      <!-- BEGIN GENERATED UPCOMING EVENTS --><!-- END GENERATED UPCOMING EVENTS -->\n';
+  const prefix = '<section class="hero">\n    </div>\n  </section>\n';
+  const shelf = '<section class="shelf" id="things-to-do">\n    <div>\n      <div>cards\n      </div>\n';
+  const close = '    </div>\n  </section>';
+  const suffix = '\n<section class="shelf" id="later">\n    </div>\n  </section>';
+  for (const [label, between] of [['legacy', ''], ['approved empty slot', slot]]) {
+    const home = prefix + shelf + between + close + suffix;
+    const restored = restoreHomeHubCta(home);
+    check(`hub fixture anchor (${label}): CTA is inside the intended shelf, after the slot`,
+      restored === prefix + shelf + between + HOME_HUB_CTA + close + suffix);
+    check(`hub fixture anchor (${label}): no existing Home bytes are changed`,
+      restored.replace(HOME_HUB_CTA, '') === home);
+  }
+  for (const [label, home] of [
+    ['missing shelf', prefix + suffix],
+    ['anchor only in later shelf', prefix + shelf + slot + '  </section>' + suffix],
+    ['nested section before the expected shelf close', prefix + shelf + slot + '<section>nested</section>\n' + close + suffix],
+    ['missing closing anchor', prefix + shelf + slot],
+  ]) {
+    let error;
+    try { restoreHomeHubCta(home); } catch (caught) { error = caught; }
+    check(`hub fixture anchor refuses ${label}`, error instanceof Error && error.message.startsWith('enableHub:'));
+  }
 }
 
 // ---------------------------------------------------------------------------

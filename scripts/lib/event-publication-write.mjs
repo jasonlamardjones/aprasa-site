@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { isMinimal } from './things-to-do-upcoming.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -265,14 +266,16 @@ function applyApprovedInputs(root, packet) {
   currentness.as_of = packet.control.as_of;
   writeJson(currentnessPath, currentness);
 
-  const localePackage = {
-    ...packet.localization.approved_package,
-    event_id: packet.event.id,
-    supplied_rows_approved: packet.localization.approved_package.rows.length,
-    review_required: 0,
-    blocking_issue: null
+  if (!isMinimal(packet.event)) {
+    const localePackage = {
+      ...packet.localization.approved_package,
+      event_id: packet.event.id,
+      supplied_rows_approved: packet.localization.approved_package.rows.length,
+      review_required: 0,
+      blocking_issue: null
   };
   writeJson(path.join(root, 'data', 'locales', `pt-overlay-event-${packet.event.id}.source.json`), localePackage);
+  }
 
   if (packet.media.supplied_asset) {
     const target = path.join(root, packet.media.local_asset);

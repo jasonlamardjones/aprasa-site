@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { inspectUpcomingRegion, replaceUpcoming, renderUpcoming, selectUpcoming } from '../../lib/things-to-do-upcoming.mjs';
 import { THINGS_TO_DO_HUB_PUBLIC, homePreviewIds, hubOutputPath } from '../../lib/things-to-do-collection.mjs';
 import { currentnessState, isExpired } from '../../lib/things-to-do-currentness.mjs';
 
@@ -398,7 +399,30 @@ export function homeRegionChange(before, after) {
   });
 }
 
-export function assertHomeRegionChangeBounded(before, after, authorizedIds, label = 'index.html') {
+// Exact pre/post canonical projections bind authority to lifecycle inputs,
+// including P25 receipts, holds, locale strings and source classification.
+// Reject a pre-existing unrelated discrepancy rather than silently repairing it.
+export function upcomingExpiryProof({ records, clearances, template, fromAsOf, toAsOf, t }) {
+  if (toAsOf < fromAsOf) throw Error('PHASE2B_UPCOMING_BACKWARDS');
+  const before=selectUpcoming(records,clearances,fromAsOf);
+  const after=selectUpcoming(records,clearances,toAsOf);
+  return Object.fromEntries(['en','pt'].map(locale=>[locale, {
+    before: renderUpcoming(before,locale,t,template),
+    after: renderUpcoming(after,locale,t,template),
+  }]));
+}
+
+export function assertHomeRegionChangeBounded(before, after, authorizedIds, label = 'index.html', upcomingProof = null) {
+  if (upcomingProof) {
+    const a=inspectUpcomingRegion(before), b=inspectUpcomingRegion(after);
+    if (!a || !b) throw Error(`PHASE2B_UPCOMING_REGION_REQUIRED: ${label}`);
+    const interior=body=>body ? '\n'+body+'\n' : '';
+    if (a.body!==interior(upcomingProof.before) || b.body!==interior(upcomingProof.after)) {
+      throw Error(`PHASE2B_UPCOMING_PROJECTION_MISMATCH: ${label}`);
+    }
+    before=replaceUpcoming(before,'');
+    after=replaceUpcoming(after,'');
+  }
   const { changedIds, outsideChanged } = homeRegionChange(before, after);
   if (outsideChanged) throw new Error(`PHASE2B_HOME_CHANGE_OUTSIDE_GENERATED_REGIONS: ${label}`);
   const allowed = new Set(authorizedIds);

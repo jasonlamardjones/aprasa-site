@@ -115,7 +115,7 @@ for (const record of data.records ?? []) {
 
   const detailHtml = fs.readFileSync(detailFile, 'utf8');
   if (!detailHtml.includes(`<h1>${escapeHtml(record.title)}</h1>`)) errors.push(`${label}: title missing from detail page`);
-  if (!detailHtml.includes(record.provider)) errors.push(`${label}: provider missing from detail page`);
+  if (record.provider !== undefined && !detailHtml.includes(record.provider)) errors.push(`${label}: provider missing from detail page`);
   if (record.card_action?.url && !detailHtml.includes(record.card_action.url)) errors.push(`${label}: action URL missing from detail page`);
   if (record.media?.asset) {
     const relativeMedia = `../../${record.media.asset}`;

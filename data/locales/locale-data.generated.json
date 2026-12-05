@@ -274,10 +274,10 @@
     "governed_override_authorization": "fixed code-side contract in scripts/build-locale-data.mjs (GOVERNED_OVERRIDE_CONTRACTS)"
   },
   "counts": {
-    "total_rows": 1140,
-    "required_for_pt_launch": 1110,
+    "total_rows": 1141,
+    "required_for_pt_launch": 1111,
     "intentionally_unchanged": 30,
-    "approved_rows_total": 1140,
+    "approved_rows_total": 1141,
     "r3_delta_rows": 21,
     "r4_delta_rows": 26,
     "r5_delta_rows": 2,
@@ -14096,6 +14096,19 @@
       "translation_status": "APPROVED",
       "source_revision": "P09-PT-50-ANOS-ACCESS-DISCLOSURE-2026-11-19-r1",
       "context_notes": "Body of the access disclosure; it states the earlier month-level evidence without claiming the exhibition has closed and without any exact closing day.",
+      "linguistic_notes": ""
+    },
+    "home.things.upcoming_events.heading": {
+      "key": "home.things.upcoming_events.heading",
+      "source_en": "Upcoming Events",
+      "pt": "Próximos eventos",
+      "source_revision": "P09-PT-TTD-MINIMAL-EVENT-LISTING-2026-12-04-r1",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "translation_status": "APPROVED",
+      "en": "Upcoming Events",
+      "record_id": null,
+      "context_notes": "",
       "linguistic_notes": ""
     }
   }

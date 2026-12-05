@@ -21,6 +21,7 @@
 // differ (a preserved-identity field like an official event title is
 // expected to be identical in both and is not checked for absence).
 
+import { isMinimal, loadUpcomingInputs, selectUpcoming, renderUpcoming, BEGIN, END } from './lib/things-to-do-upcoming.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,6 +84,7 @@ const chromeChecks = [
 
 let checkedRecords = 0;
 for (const record of events) {
+  if (isMinimal(record)) continue; // Shared fixed-template secondary region validated below.
   const region = extractRegion(record.id);
   if (!region) {
     // Expired/unpublished records are legitimately absent from Home —
@@ -158,6 +160,15 @@ for (const record of events) {
   for (const [field, enValue, ptValue] of chromeChecks) {
     checkPair(record.id, field, region, enValue, ptValue);
   }
+}
+
+// The secondary region owns its own shared fixed-template EN/PT contract.
+{
+  const inputs=loadUpcomingInputs(root);
+  const asOf=JSON.parse(fs.readFileSync(path.join(root,'data/things-to-do-currentness.json'),'utf8')).as_of;
+  const expected=renderUpcoming(selectUpcoming(events,inputs.clearances,asOf),'pt',t,inputs.template);
+  const start=homeHtml.indexOf(BEGIN),stop=homeHtml.indexOf(END);
+  if (start===-1 || stop<start || homeHtml.slice(start+BEGIN.length,stop)!==(expected?'\n'+expected+'\n':'')) errors.push('PT Upcoming Events region differs from cleared canonical selection and approved locale output');
 }
 
 if (checkedRecords === 0) {

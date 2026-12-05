@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { isMinimal, minimalProblems } from './lib/things-to-do-upcoming.mjs';
 import { END_PRECISIONS, MONTH_PRECISION, endPrecisionOf, isValidIsoMonth, startMonthOf } from './lib/things-to-do-currentness.mjs';
 import { validateSourceUnion } from './lib/event-publication-contract.mjs';
 import { RECORD_KINDS, OCCURRENCE_DATE_FIELDS, RECURRING_VENUE_SCHEMA_TYPE, isDatedEvent, isRecurringVenue } from './lib/things-to-do-kinds.mjs';
@@ -33,7 +34,8 @@ for (const record of data.records ?? []) {
     errors.push(`${label}: invalid kind ${JSON.stringify(record.kind)} (expected one of ${RECORD_KINDS.join(', ')})`);
   }
   if (!record.title) errors.push(`${label}: missing title`);
-  if (!record.provider) errors.push(`${label}: missing provider`);
+  if (!isMinimal(record) && !record.provider) errors.push(`${label}: missing provider`);
+  errors.push(...minimalProblems(record).map(p=>`${label}: ${p}`));
   for (const problem of validateSourceUnion(record)) errors.push(`${label}: ${problem}`);
   if (!record.source_type) errors.push(`${label}: missing source_type`);
   if (!record.detail_page) errors.push(`${label}: missing detail_page`);

@@ -186,6 +186,12 @@ export function localizeStaticHtml(html, locale) {
   while (i < n) {
     // Things-to-Do and Training regions each have their own EN/PT generator.
     // Preserve them through static translation; the owners populate PT last.
+    if (html.startsWith('<!-- BEGIN GENERATED UPCOMING EVENTS -->', i)) {
+      const end = html.indexOf('<!-- END GENERATED UPCOMING EVENTS -->', i);
+      if (end === -1) throw new Error('UPCOMING_REGION_UNCLOSED');
+      const stop = end + '<!-- END GENERATED UPCOMING EVENTS -->'.length;
+      out += html.slice(i, stop); i = stop; continue;
+    }
     const owner = html.startsWith('<!-- BEGIN GENERATED EVENT:', i) ? 'EVENT'
       : html.startsWith('<!-- BEGIN GENERATED TRAINING:', i) ? 'TRAINING' : null;
     if (owner) {
