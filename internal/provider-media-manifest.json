@@ -656,6 +656,22 @@
       "media_asset_source_url": null,
       "media_checked_date": null,
       "media_alt": null
+    },
+    {
+      "section": "things-to-do",
+      "title": "Sodade 2026 — Serenata",
+      "provider": "Associação Cesária Évora",
+      "source_url": "https://inforpress.cv/pt/sao-vicente-associacao-cesaria-evora-assinala-15-anos-da-morte-da-cantora-com-tres-dias-de-actividades",
+      "media_type": "editorial-fallback",
+      "media_state": "fallback-final",
+      "media_source": null,
+      "media_asset": null,
+      "fallback_category": "things-culture",
+      "fallback_reason": "Governed generic fallback for the approved minimal dated-event class; no event-specific image is supplied or claimed.",
+      "media_provenance": "Existing shared A PRASA generic editorial fallback and approved fixed media labels; no Sodade flyer, organizer imagery or third-party media is ingested.",
+      "media_asset_source_url": null,
+      "media_checked_date": null,
+      "media_alt": ""
     }
   ]
 }

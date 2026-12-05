@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
+import { ADMISSION_FILES, CLEARANCE_PATH, loadPublicationAdmission, applyPublicationAdmission, assertPublicationAdmission } from './event-publication-admission.mjs';
 import fs from 'node:fs';
-import { isMinimal } from './things-to-do-upcoming.mjs';
+import { isMinimal, recordDigest } from './things-to-do-upcoming.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -299,10 +300,15 @@ export function reportFor(packet, result) {
     '',
     `- Source: approved packet (SHA-256 \`${result.packet_sha256}\`)`,
     '- Publication authority: approved',
-    '- Localization: Project 09-approved additive package; no generated translation',
+    isMinimal(packet.event)
+      ? '- Localization: Project 09-approved shared fixed EN/PT template; no per-event additive package or generated translation'
+      : '- Localization: Project 09-approved additive package; no generated translation',
     result.media_gate_open
       ? '- Media: manifest structurally valid; unresolved media records remain — NOT media-complete'
-      : '- Media: approved manifest and verified local asset',
+      : packet.media.local_asset
+        ? '- Media: approved manifest and verified local asset'
+        : '- Media: approved governed generic fallback; no local event asset',
+    ...(result.admission_sha256 ? [`- Bounded admission: separately pinned operator input \`${result.admission_sha256}\``] : []),
     `- Currentness as of: ${packet.control.as_of}`,
     `- Validation: ${(result.validation_outcomes ?? []).filter((outcome) => outcome.passed).length} of ${(result.validation_outcomes ?? []).length} incumbent validators passed`,
     `- MEDIA GATE: ${mediaGateSummary(result.media_gate)}`,
@@ -383,7 +389,8 @@ export function acceptRealWriteCommit(result) {
   removeTempTree(state.backupRoot);
 }
 
-export function prepareRealWriteCandidate({ root, packet, packetPath, testHooks = {} }) {
+export function prepareRealWriteCandidate({ root, packet, packetPath, testHooks = {}, admissionPath, admissionSha256 }) {
+  if (admissionPath !== undefined || admissionSha256 !== undefined) return prepareAdmittedCandidate({root,packet,packetPath,admissionPath,admissionSha256});
   const preflight = validatePacket(packet, { root, checkRepository: true });
   if (!preflight.ok) throw new Error(`${preflight.state}: ${preflight.issues.map((item) => item.reason).join('; ')}`);
   if (packet.control.real_write !== true || packet.control.merge_allowed !== false) throw new Error('REAL_WRITE_AUTHORIZATION_REQUIRED');
@@ -566,4 +573,47 @@ export function finalizeRealWriteCandidate({
     };
     throw failure;
   }
+}
+
+// The ordinary path above is unchanged. This bounded operator entrypoint keeps
+// the actual feature branch clean at live main until every admitted input and
+// generated output has passed the same incumbent publication gates.
+function prepareAdmittedCandidate({root,packet,packetPath,admissionPath,admissionSha256}) {
+  if(packet.control?.real_write!==true||packet.control?.merge_allowed!==false)throw Error('REAL_WRITE_AUTHORIZATION_REQUIRED');
+  if(recordDigest(packet)!==recordDigest(JSON.parse(fs.readFileSync(packetPath,'utf8'))))throw Error('ADMISSION_PACKET_MISMATCH');
+  const safety=assertRealWriteSafety(root,packet);
+  const admission=loadPublicationAdmission({root,packet,admissionPath,admissionSha256});
+  const stage=fs.mkdtempSync(path.join(os.tmpdir(),'aprasa-admitted-stage-'));
+  try {
+    // A disposable clone preserves the genuine base HEAD used by the proof;
+    // the remote checked by safety is always the ACTUAL feature checkout.
+    git(root,['clone','--quiet','--no-hardlinks','--no-checkout',root,stage]);
+    git(stage,['checkout','--quiet','--detach',safety.head]);
+    const before=inventory(stage);
+    applyPublicationAdmission(stage,admission);
+    const preflight=validatePacket(packet,{root:stage,checkRepository:true});
+    if(!preflight.ok)throw Error(`${preflight.state}: ${preflight.issues.map(i=>i.reason).join('; ')}`);
+    const proof=runTrustedDryRun(stage,packet,packetPath,safety);
+    assertPublicationAdmission(stage,admission);
+    applyApprovedInputs(stage,packet);buildCandidate(stage,packet);
+    const validations=validateCandidate(stage,packet);
+    const idempotenceBefore=inventory(stage);buildCandidate(stage,packet);
+    if(changedFiles(idempotenceBefore,inventory(stage)).length)throw Error('NON_IDEMPOTENT_GENERATION');
+    assertPublicationAdmission(stage,admission);
+    const artifactPath=`automation/things-to-do/runs/${packet.event.id}.json`,reportPath=`automation/things-to-do/runs/${packet.event.id}.md`;
+    const expected=new Set([...expectedChangedFiles(packet),...ADMISSION_FILES,CLEARANCE_PATH]);
+    const actual=changedFiles(before,inventory(stage));
+    const required=[...expected].filter(p=>![artifactPath,reportPath].includes(p));
+    if(actual.some(p=>!expected.has(p)&&p!=='data/things-to-do-currentness.json')||required.some(p=>!actual.includes(p)))throw Error('ADMISSION_EXACT_WRITE_SET');
+    const finalChanged=[...new Set([...actual,artifactPath,reportPath])].sort();
+    const result={artifact_version:1,artifact_type:'things-to-do-publication-real-write-result',status:'FOUNDER_APPROVAL_REQUIRED',event_id:packet.event.id,packet_sha256:sha256File(packetPath),admission_sha256:admission.sha256,dry_run_proof_sha256:crypto.createHash('sha256').update(JSON.stringify(proof)).digest('hex'),base_main_sha:safety.head,branch:safety.branch,as_of:packet.control.as_of,changed_files:finalChanged,validations:validations.map(i=>i.step),validation_outcomes:validations.map(({step,status,passed,media_gate_open})=>({step,status,passed,media_gate_open})),media_gate:mediaGateStateFrom(validations),media_gate_open:mediaGateStateFrom(validations)===MEDIA_GATE_OPEN,idempotent:true,merge_allowed:false,created_at:new Date().toISOString()};
+    writeJson(path.join(stage,artifactPath),result);fs.writeFileSync(path.join(stage,reportPath),reportFor(packet,result));
+    if(JSON.stringify(changedFiles(before,inventory(stage)))!==JSON.stringify(finalChanged))throw Error('FINAL_CHANGED_FILE_SCOPE_MISMATCH');
+    git(stage,['add','-N','.']);git(stage,['diff','--check']);
+    const finalSafety=assertRealWriteSafety(root,packet);
+    const currentAdmission=loadPublicationAdmission({root,packet,admissionPath,admissionSha256});
+    if(currentAdmission.clearance_base_sha256!==admission.clearance_base_sha256)throw Error('ADMISSION_CLEARANCE_BASE_CHANGED');
+    assertDryRunProof(root,packet,packetPath,proof,finalSafety.head,finalSafety.authoritativeMain);
+    const promotion=promoteWithRecovery(root,stage,finalChanged,{});promotionStates.set(result,promotion);return result;
+  } finally {removeTempTree(stage);}
 }

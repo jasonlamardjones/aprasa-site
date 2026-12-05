@@ -26,6 +26,7 @@
 // Usage: node scripts/test-things-to-do-hub.mjs
 
 import fs from 'node:fs';
+import {isolateMinimalEventFixture} from './lib/minimal-event-test-fixture.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,6 +52,8 @@ function check(name, ok, detail = '') {
 function sandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aprasa-hub-test-'));
   fs.cpSync(ROOT, dir, { recursive: true, filter: (src) => !src.includes(`${path.sep}.git`) });
+  // Hypothetical full-prose hub fixtures do not manufacture minimal receipts.
+  isolateMinimalEventFixture(dir);
   return dir;
 }
 
@@ -1124,7 +1127,8 @@ for (const state of ['expired', 'withdrawn', 'draft']) {
     // 30 incumbent detail pages (15 EN + 15 PT); URDI's EN + PT pair is added
     // only once its record is carried by the corpus -- exactly +2, never more.
     const urdiCarried = JSON.parse(fs.readFileSync(path.join(root, EVENTS), 'utf8')).records.some((record) => record.id === URDI_ID);
-    const expectedPages = 30 + (urdiCarried ? 2 : 0);
+    const minimalCount = JSON.parse(fs.readFileSync(path.join(root, EVENTS), 'utf8')).records.filter(r => r.presentation_profile === 'minimal-event').length;
+    const expectedPages = 30 + (urdiCarried ? 2 : 0) + 2 * minimalCount;
     check(`${label}: ${expectedPages} detail pages are covered (${expectedPages / 2} EN + ${expectedPages / 2} PT)`, pages.length === expectedPages, String(pages.length));
     const bad = [];
     for (const rel of pages) {

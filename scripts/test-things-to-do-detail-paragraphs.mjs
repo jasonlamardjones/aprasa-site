@@ -25,7 +25,8 @@ import { bodyParagraphs } from './lib/things-to-do-keys.mjs';
 import { isExpired } from './lib/things-to-do-currentness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const records = JSON.parse(fs.readFileSync(path.join(root, 'data', 'things-to-do-events.json'), 'utf8')).records;
+const allRecords = JSON.parse(fs.readFileSync(path.join(root, 'data', 'things-to-do-events.json'), 'utf8')).records;
+const records = allRecords.filter(record => record.presentation_profile !== 'minimal-event');
 const asOf = JSON.parse(fs.readFileSync(path.join(root, 'data', 'things-to-do-currentness.json'), 'utf8')).as_of;
 
 // The expected paragraph structure of a record is DERIVED from that record's
@@ -54,6 +55,8 @@ function check(label, condition, detail = '') {
     console.log(`FAIL — ${label}${detail ? `\n       ${detail}` : ''}`);
   }
 }
+
+check('minimal fixed-template records do not acquire substantive prose', allRecords.filter(r => r.presentation_profile === 'minimal-event').every(r => r.detail === undefined && r.summary === undefined));
 
 function escapeHtml(value = '') {
   return String(value)
