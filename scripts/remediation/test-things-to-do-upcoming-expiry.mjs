@@ -1,5 +1,6 @@
 // Synthetic owner receipts prove mechanics only; no factual or release approval.
 import test from 'node:test';
+import {isolateMinimalEventFixture} from '../lib/minimal-event-test-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,6 +21,7 @@ const receipt=r=>({event_id:r.id,owner:'PROJECT_25',project25_status:'approved',
 function fixture(endStart, onlyOne=false) {
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aprasa-upcoming-expiry-'));
  fs.cpSync(root,dir,{recursive:true,filter:p=>path.basename(p)!=='.git'});
+ isolateMinimalEventFixture(dir);
  const synthetic=[event('fixture-a',endStart,before),event('fixture-b',before,'2026-12-08'),event('fixture-c',before,'2026-12-08'),event('fixture-d',after,'2026-12-08')];
  if(onlyOne)synthetic.splice(1);
  const corpus=JSON.parse(read(dir,'data/things-to-do-events.json'));corpus.records.push(...synthetic);write(dir,'data/things-to-do-events.json',corpus);

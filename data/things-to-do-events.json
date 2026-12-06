@@ -852,6 +852,28 @@
         "title": "URDI 2026 — Cabo Verde Crafts & Design Fair | A PRASA",
         "schema_type": "Event"
       }
+    },
+    {
+      "presentation_profile": "minimal-event",
+      "id": "sodade-2026-serenata",
+      "kind": "dated-event",
+      "title": "Sodade 2026 — Serenata",
+      "provider": "Associação Cesária Évora",
+      "category": "culture",
+      "location": {
+        "name": "Praça Dom Luís",
+        "locality": "Mindelo, São Vicente"
+      },
+      "source_url": "https://inforpress.cv/pt/sao-vicente-associacao-cesaria-evora-assinala-15-anos-da-morte-da-cantora-com-tres-dias-de-actividades",
+      "source_type": "news-agency-report",
+      "checked_at": "2026-12-04",
+      "publication_state": "published",
+      "media_policy": "fallback_allowed",
+      "media": null,
+      "media_manifest_title": "Sodade 2026 — Serenata",
+      "detail_page": "things-to-do/sodade-2026-serenata/",
+      "start_date": "2026-12-18",
+      "end_date": "2026-12-18"
     }
   ]
 }

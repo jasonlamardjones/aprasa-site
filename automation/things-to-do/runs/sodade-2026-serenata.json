@@ -1,0 +1,99 @@
+{
+  "artifact_version": 1,
+  "artifact_type": "things-to-do-publication-real-write-result",
+  "status": "FOUNDER_APPROVAL_REQUIRED",
+  "event_id": "sodade-2026-serenata",
+  "packet_sha256": "9e15c915d7318366c9d456e18063893ff48e294e617b7aa341b171bf61eaa3d4",
+  "admission_sha256": "9d8552e21606719cfef488ddb152590237b88fdc4e5170c4138256486a458c37",
+  "dry_run_proof_sha256": "286cfe7b6686c09124783df5ab24b25221bf21f37d98f8f4198f376a7389ca65",
+  "base_main_sha": "830d21a0e488a6af03567b909e8a45afde74cc94",
+  "branch": "feature/sodade-2026-serenata",
+  "as_of": "2026-11-30",
+  "changed_files": [
+    ".github/workflows/validate-things-to-do.yml",
+    "automation/things-to-do/runs/sodade-2026-serenata.json",
+    "automation/things-to-do/runs/sodade-2026-serenata.md",
+    "data/things-to-do-events.json",
+    "index.html",
+    "internal/provider-media-manifest.json",
+    "internal/things-to-do-upcoming-clearances.json",
+    "pt/index.html",
+    "pt/things-to-do/sodade-2026-serenata/index.html",
+    "scripts/lib/event-publication-admission.mjs",
+    "scripts/lib/event-publication-write.mjs",
+    "scripts/lib/minimal-event-test-fixture.mjs",
+    "scripts/lib/things-to-do-upcoming.mjs",
+    "scripts/remediation/test-things-to-do-upcoming-expiry.mjs",
+    "scripts/test-event-publication-admission.mjs",
+    "scripts/test-things-to-do-detail-paragraphs.mjs",
+    "scripts/test-things-to-do-hub.mjs",
+    "scripts/test-things-to-do-upcoming.mjs",
+    "sitemap.xml",
+    "things-to-do/sodade-2026-serenata/index.html"
+  ],
+  "validations": [
+    "scripts/validate-things-to-do-events.mjs",
+    "scripts/validate-things-to-do-currentness.mjs --as-of=2026-11-30",
+    "scripts/validate-things-to-do-surface-equivalence.mjs --as-of=2026-11-30",
+    "scripts/validate-things-to-do-sitemap.mjs",
+    "scripts/validate-card-media.mjs",
+    "scripts/validate-locale-contract.mjs --html pt",
+    "scripts/validate-pt-home-events.mjs",
+    "scripts/validate-training-opportunities-currentness.mjs --as-of=2026-11-30 --home=index.html --home=pt/index.html"
+  ],
+  "validation_outcomes": [
+    {
+      "step": "scripts/validate-things-to-do-events.mjs",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    },
+    {
+      "step": "scripts/validate-things-to-do-currentness.mjs --as-of=2026-11-30",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    },
+    {
+      "step": "scripts/validate-things-to-do-surface-equivalence.mjs --as-of=2026-11-30",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    },
+    {
+      "step": "scripts/validate-things-to-do-sitemap.mjs",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    },
+    {
+      "step": "scripts/validate-card-media.mjs",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    },
+    {
+      "step": "scripts/validate-locale-contract.mjs --html pt",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    },
+    {
+      "step": "scripts/validate-pt-home-events.mjs",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    },
+    {
+      "step": "scripts/validate-training-opportunities-currentness.mjs --as-of=2026-11-30 --home=index.html --home=pt/index.html",
+      "status": 0,
+      "passed": true,
+      "media_gate_open": false
+    }
+  ],
+  "media_gate": "PASSED",
+  "media_gate_open": false,
+  "idempotent": true,
+  "merge_allowed": false,
+  "created_at": "2026-12-05T22:08:57.863Z"
+}

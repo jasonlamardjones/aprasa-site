@@ -1,5 +1,16 @@
 {
   "version": 1,
-  "entries": [],
+  "entries": [
+    {
+      "event_id": "sodade-2026-serenata",
+      "owner": "PROJECT_25",
+      "project25_status": "approved",
+      "qualified_minimal_class": true,
+      "geography": "sao-vicente-cv",
+      "record_sha256": "0c7b68e4cc6c38f81c36b7890b37b9f158d886ca4614ebc64368e25796d358e5",
+      "source_url": "https://inforpress.cv/pt/sao-vicente-associacao-cesaria-evora-assinala-15-anos-da-morte-da-cantora-com-tres-dias-de-actividades",
+      "checked_at": "2026-12-04"
+    }
+  ],
   "held_event_ids": []
 }
