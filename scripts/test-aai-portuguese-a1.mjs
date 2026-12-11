@@ -15,7 +15,7 @@ const record = data.records.find((item) => item.id === id);
 assert.equal(data.records.length, 22);
 assert.equal(data.records.filter((item) => item.id === id).length, 1);
 assert.equal(record.lifecycle_class, 'fixed-window-opportunity');
-assert.equal(record.publication_state, 'CURRENT');
+assert.equal(record.publication_state, 'EXPIRED');
 assert.equal(record.end_date, '2026-12-06');
 assert.equal(record.checked_at, '2026-11-28');
 assert.equal(record.source.source_url, "https://www.aai.gov.cv/noticias-aai/466-prorrogacao-de-prazo-concurso-para-a-selecao-de-candidatos-estrangeiros-e-imigrantes-para-o-curso-de-lingua-portuguesa-nivel-basico-a1");
@@ -35,17 +35,17 @@ for (const row of overlay.rows) {
   assert.equal(keys[row.key].en, row.source_en);
   assert.equal(keys[row.key].pt, row.pt);
 }
-for (const [locale, file] of [['en', 'index.html'], ['pt', 'pt/index.html']]) {
-  const html = fs.readFileSync(path.join(root, file), 'utf8');
-  const region = html.split(`<!-- BEGIN GENERATED TRAINING: ${id} -->`)[1]?.split(`<!-- END GENERATED TRAINING: ${id} -->`)[0];
-  assert.ok(region, `${locale}: AAI region`);
-  for (const field of ['title','status','meta','body','requirements','good','action','checked','detail_checked']) {
-    assert.ok(region.includes(keys[`training.record.${id}.${field}`][locale]), `${locale}: ${field} is approved wording`);
+const homes = [['en', 'index.html'], ['pt', 'pt/index.html']];
+function assertRetiredHomes(cwd) {
+  for (const [locale, file] of homes) {
+    const html = fs.readFileSync(path.join(cwd, file), 'utf8');
+    const region = html.split(`<!-- BEGIN GENERATED TRAINING: ${id} -->`)[1]?.split(`<!-- END GENERATED TRAINING: ${id} -->`)[0];
+    assert.equal(region?.trim(), '', `${locale}: retired AAI region remains present and empty`);
+    const links = Array.from(html.matchAll(/(?:^|\s)href\s*=\s*(["'])([^"']+)\1/gi), match => match[2]);
+    assert.ok(!links.some(href => href === 'https://form.jotform.com/263012358621551'), `${locale}: no application link anywhere on Home`);
   }
-  assert.equal((region.match(/href="https:\/\/form.jotform.com\/263012358621551"/g) || []).length, 2);
-  assert.ok(region.includes('praca-trainings-800.webp'));
-  assert.ok(!region.includes('Praia') && !region.includes('Sal'));
 }
+assertRetiredHomes(root);
 
 // Drive the actual browser guard function with a controlled clock. At the
 // boundary, the entire card goes away, including both application links and
@@ -76,31 +76,50 @@ assert.deepEqual(runtimeProbe(Date.parse('2026-12-07T01:00:00Z'), true), {remove
 function run(cwd, script, args=[]) {
   return spawnSync(process.execPath, [script, ...args], {cwd, encoding:'utf8'});
 }
-const current = run(root, 'scripts/validate-training-opportunities-currentness.mjs', ['--as-of=2026-12-07','--home=index.html','--home=pt/index.html']);
-assert.notEqual(current.status, 0, 'a still-CURRENT canonical record fails after expiry');
-assert.match(current.stderr, /aai-portuguese-a1-2026.*after deadline/);
-
-// After the extension, 6 December remains eligible and current in EN/PT.
-const currentBeforeCutoff = run(root, 'scripts/validate-training-opportunities-currentness.mjs', ['--as-of=2026-12-06','--home=index.html','--home=pt/index.html']);
-assert.equal(currentBeforeCutoff.status, 0, currentBeforeCutoff.stderr);
+const validator = 'scripts/validate-training-opportunities-currentness.mjs';
+const validateOn = (cwd, day) => run(cwd, validator, [`--as-of=${day}`, '--home=index.html', '--home=pt/index.html']);
+const retired = validateOn(root, '2026-12-07');
+assert.equal(retired.status, 0, retired.stderr);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aprasa-aai-expiry-'));
 try {
   fs.cpSync(root, tmp, {recursive:true, filter: (src) => !['.git', 'node_modules'].includes(path.basename(src))});
-  const p = path.join(tmp, 'data/training-opportunities.json');
-  const expired = JSON.parse(fs.readFileSync(p, 'utf8'));
-  expired.records.find((item) => item.id === id).publication_state = 'EXPIRED';
-  fs.writeFileSync(p, JSON.stringify(expired, null, 2) + '\n');
-  for (const [locale, home] of [['en', 'index.html'], ['pt', 'pt/index.html']]) {
-    const result = run(tmp, 'scripts/generate-training-opportunities.mjs', [`--locale=${locale}`, '--as-of=2026-12-07', `--home=${home}`, '--write']);
-    assert.equal(result.status, 0, result.stderr);
-    const html = fs.readFileSync(path.join(tmp, home), 'utf8');
+  const file = path.join(tmp, 'data/training-opportunities.json');
+  const fixture = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const fixtureRecord = fixture.records.find((item) => item.id === id);
+  const generate = (day) => {
+    for (const [locale, home] of homes) {
+      const result = run(tmp, 'scripts/generate-training-opportunities.mjs', [`--locale=${locale}`, `--as-of=${day}`, `--home=${home}`, '--write']);
+      assert.equal(result.status, 0, result.stderr);
+    }
+  };
+  // Reproduce the historical active presentation without reviving the live record.
+  fixtureRecord.publication_state = 'CURRENT';
+  fs.writeFileSync(file, JSON.stringify(fixture, null, 2) + '\n');
+  generate('2026-12-06');
+  for (const [locale, file] of [['en', 'index.html'], ['pt', 'pt/index.html']]) {
+    const html = fs.readFileSync(path.join(tmp, file), 'utf8');
     const region = html.split(`<!-- BEGIN GENERATED TRAINING: ${id} -->`)[1]?.split(`<!-- END GENERATED TRAINING: ${id} -->`)[0];
-    assert.equal(region.trim(), '', `${locale}: no actionable application presentation`);
+    assert.ok(region, `${locale}: AAI region`);
+    for (const field of ['title','status','meta','body','requirements','good','action','checked','detail_checked']) {
+      assert.ok(region.includes(keys[`training.record.${id}.${field}`][locale]), `${locale}: ${field} is approved wording`);
+    }
+    assert.equal((region.match(/href="https:\/\/form.jotform.com\/263012358621551"/g) || []).length, 2);
+    assert.ok(region.includes('praca-trainings-800.webp'));
+    assert.ok(!region.includes('Praia') && !region.includes('Sal'));
   }
-  const valid = run(tmp, 'scripts/validate-training-opportunities-currentness.mjs', ['--as-of=2026-12-07','--home=index.html','--home=pt/index.html']);
-  assert.equal(valid.status, 0, valid.stderr);
-  assert.equal(expired.records.length, 22, 'historical canonical record is preserved');
+  const lastDay = validateOn(tmp, '2026-12-06');
+  assert.equal(lastDay.status, 0, lastDay.stderr);
+  const stale = validateOn(tmp, '2026-12-07');
+  assert.notEqual(stale.status, 0, 'a still-CURRENT canonical record fails after expiry');
+  assert.match(stale.stderr, /aai-portuguese-a1-2026.*after deadline/);
+  fixtureRecord.publication_state = 'EXPIRED';
+  fs.writeFileSync(file, JSON.stringify(fixture, null, 2) + '\n');
+  generate('2026-12-07');
+  assertRetiredHomes(tmp);
+  const expired = validateOn(tmp, '2026-12-07');
+  assert.equal(expired.status, 0, expired.stderr);
+  assert.equal(fixture.records.length, 22, 'historical canonical record is preserved');
 } finally {
   fs.rmSync(tmp, {recursive:true, force:true});
 }
-console.log('AAI A1: nine exact EN/PT pairs, both Home surfaces, 6/7 Dec runtime boundary and canonical expiry release passed.');
+console.log('AAI A1: nine exact EN/PT pairs, historical active fixture, runtime boundary, and retired Home surfaces passed.');
