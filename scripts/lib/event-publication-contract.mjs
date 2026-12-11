@@ -266,14 +266,16 @@ export const URDI_APPROVED = Object.freeze({
     media_asset_source_url: null,
     media_alt: null
   }),
-  // The five incumbent Home ids, unchanged and in order, then this event.
+  // Exact governed Home membership: five incumbents, URDI, then the separately
+  // approved Le Metalo append (Project03,11 December2026). No other append is admitted.
   home_preview_ids: Object.freeze([
     'cartinha-dholanda-mindelo-2026',
     'sinergia-da-materia',
     'voyage-obi-margo-kafe-djan-djan-2026',
     'taverna-live-music',
     'nautilus-live-music',
-    'urdi-2026-mindelo'
+    'urdi-2026-mindelo',
+    'le-metalo-live-music'
   ])
 });
 

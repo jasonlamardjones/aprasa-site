@@ -852,6 +852,58 @@
         "title": "URDI 2026 — Cabo Verde Crafts & Design Fair | A PRASA",
         "schema_type": "Event"
       }
+    },
+    {
+      "id": "le-metalo-live-music",
+      "kind": "recurring-venue",
+      "title": "Live Music at Le Metalo",
+      "provider": "Le Metalo",
+      "summary": "Recurring live music at Le Metalo restaurant in central Mindelo. Check the venue's current programme for performance dates and details.",
+      "category": "culture",
+      "location": {
+        "name": "Le Metalo – Restaurante Musical",
+        "locality": "Mindelo, São Vicente, Cabo Verde",
+        "street": "Rua Capitão Heitor de Azevedo"
+      },
+      "source_url": "https://lemetalo.cv/live-music-mindelo/",
+      "source_type": "official-organizer-page",
+      "checked_at": "2026-12-11",
+      "publication_state": "published",
+      "media_policy": "fallback_allowed",
+      "media_manifest_title": "Live Music at Le Metalo",
+      "detail_page": "things-to-do/le-metalo-live-music/",
+      "free_admission": null,
+      "display": {
+        "status": "Recurring live music · Check the current programme for details",
+        "meta": "Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde",
+        "checked": "Checked 11 December 2026"
+      },
+      "media": {
+        "asset": "assets/card-media/things-to-do/live-performance-category-fallback.webp",
+        "alt": "",
+        "width": 1200,
+        "height": 900
+      },
+      "card_action": {
+        "label": "View current programme",
+        "url": "https://lemetalo.cv/live-music-mindelo/"
+      },
+      "detail": {
+        "facts": [
+          {
+            "label": "Where",
+            "value": "Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde"
+          }
+        ],
+        "body": "Recurring live music at Le Metalo restaurant in central Mindelo. Check the venue's current programme for performance dates and details.",
+        "checked": "Checked 11 December 2026 against the approved current programme source.",
+        "action_label": "View current programme"
+      },
+      "seo": {
+        "description": "Recurring live music at Le Metalo restaurant in central Mindelo. Check the venue's current programme for performance dates and details.",
+        "title": "Live Music at Le Metalo | A PRASA",
+        "schema_type": "WebPage"
+      }
     }
   ]
 }

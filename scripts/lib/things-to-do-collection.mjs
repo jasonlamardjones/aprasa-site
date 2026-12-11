@@ -121,6 +121,8 @@ export const THINGS_TO_DO_HUB_PUBLIC = false;
  * 2026-11-30, absent a verified extension), and appending the id publishes
  * nothing -- the record must still exist, be published and be publicly current.
  */
+// Project03,11 December2026: append the approved Le Metalo recurring gateway;
+// preserve every incumbent id/order and its independent publication/currentness gate.
 export const HOME_PREVIEW_IDS = Object.freeze([
   'cartinha-dholanda-mindelo-2026',
   'sinergia-da-materia',
@@ -128,6 +130,7 @@ export const HOME_PREVIEW_IDS = Object.freeze([
   'taverna-live-music',
   'nautilus-live-music',
   'urdi-2026-mindelo',
+  'le-metalo-live-music',
 ]);
 
 /**

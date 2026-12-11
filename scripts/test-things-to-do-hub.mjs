@@ -198,7 +198,8 @@ const INCUMBENT_HOME_PREVIEW = Object.freeze([
   'nautilus-live-music',
 ]);
 const URDI_ID = 'urdi-2026-mindelo';
-const APPROVED_HOME_PREVIEW = Object.freeze([...INCUMBENT_HOME_PREVIEW, URDI_ID]);
+const LE_METALO_ID = 'le-metalo-live-music';
+const APPROVED_HOME_PREVIEW = Object.freeze([...INCUMBENT_HOME_PREVIEW, URDI_ID, LE_METALO_ID]);
 
 // The approved selected ids that a given canonical corpus actually carries.
 // URDI is selected ahead of its publication (the guarded writer adds the
@@ -1021,10 +1022,10 @@ for (const state of ['expired', 'withdrawn', 'draft']) {
 // the incumbents untouched, and a pending-publication tolerance that is exact.
 // ---------------------------------------------------------------------------
 {
-  check('Home selection is exactly the five incumbent ids, unchanged and in order, then URDI',
-    JSON.stringify([...HOME_PREVIEW_IDS]) === JSON.stringify([...INCUMBENT_HOME_PREVIEW, URDI_ID]),
+  check('Home selection is exactly the six incumbent ids, unchanged and in order, then Le Metalo',
+    JSON.stringify([...HOME_PREVIEW_IDS]) === JSON.stringify([...INCUMBENT_HOME_PREVIEW, URDI_ID, LE_METALO_ID]),
     `got [${HOME_PREVIEW_IDS}]`);
-  check('the Home preview limit follows the governed list (6)', HOME_PREVIEW_LIMIT === 6, String(HOME_PREVIEW_LIMIT));
+  check('the Home preview limit follows the governed list (7)', HOME_PREVIEW_LIMIT === 7, String(HOME_PREVIEW_LIMIT));
   check('the pending-publication allowance is exactly the URDI id',
     JSON.stringify([...HOME_PREVIEW_PENDING_PUBLICATION_IDS]) === JSON.stringify([URDI_ID]));
   check('every pending-publication id is actually a selected id',
@@ -1050,7 +1051,7 @@ for (const state of ['expired', 'withdrawn', 'draft']) {
   try {
     const modulePath = path.join(dir, 'scripts', 'lib', 'things-to-do-collection.mjs');
     const module = fs.readFileSync(modulePath, 'utf8');
-    const patched = module.replace(`  '${URDI_ID}',\n]);`, `  'urdi-2026-mindello',\n]);`);
+    const patched = module.replace(`  '${URDI_ID}',\n`, `  'urdi-2026-mindello',\n`);
     check('the URDI-typo fixture patched the governed list', patched !== module);
     fs.writeFileSync(modulePath, patched);
     const result = run(dir, 'validate-things-to-do-hub.mjs', [`--as-of=${asOf}`]);
@@ -1122,9 +1123,10 @@ for (const state of ['expired', 'withdrawn', 'draft']) {
   function assertHomeReturn(root, label) {
     const pages = detailPages(root);
     // 30 incumbent detail pages (15 EN + 15 PT); URDI's EN + PT pair is added
-    // only once its record is carried by the corpus -- exactly +2, never more.
+    // only once its record is carried; Le Metalo adds its own exact EN/PT pair.
     const urdiCarried = JSON.parse(fs.readFileSync(path.join(root, EVENTS), 'utf8')).records.some((record) => record.id === URDI_ID);
-    const expectedPages = 30 + (urdiCarried ? 2 : 0);
+    const leMetaloCarried = JSON.parse(fs.readFileSync(path.join(root, EVENTS), 'utf8')).records.some((record) => record.id === LE_METALO_ID);
+    const expectedPages = 30 + (urdiCarried ? 2 : 0) + (leMetaloCarried ? 2 : 0);
     check(`${label}: ${expectedPages} detail pages are covered (${expectedPages / 2} EN + ${expectedPages / 2} PT)`, pages.length === expectedPages, String(pages.length));
     const bad = [];
     for (const rel of pages) {
@@ -1159,6 +1161,41 @@ for (const state of ['expired', 'withdrawn', 'draft']) {
     check('the reactivated hub still restores the separate collection breadcrumb on every detail page', missing.length === 0, missing.join(', '));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// Project03 Le Metalo append: retain explicit source, kind and no-claim boundaries.
+{
+  const records = JSON.parse(read(ROOT, EVENTS)).records;
+  const record = records.find(r => r.id === LE_METALO_ID);
+  check('Le Metalo is one recurring-venue gateway with no occurrence/admission claim',
+    records.filter(r => r.id === LE_METALO_ID).length === 1 && record.kind === 'recurring-venue' &&
+    record.free_admission === null && record.seo.schema_type === 'WebPage' &&
+    ['start_date','end_date','start_datetime','end_datetime','end_precision','end_month'].every(k => !Object.hasOwn(record,k)));
+  const programme = 'https://lemetalo.cv/live-music-mindelo/';
+  check('Le Metalo binds the public source and CTA to its approved venue programme',
+    record.source_type === 'official-organizer-page' && record.source_url === programme && record.card_action.url === programme);
+  for (const [locale, file] of [['en','index.html'],['pt','pt/index.html']]) {
+    const home = read(ROOT,file), card = cardFor(home,LE_METALO_ID);
+    check(`Le Metalo has exactly one curated Home card (${locale})`,
+      cardIds(home).filter(id => id === LE_METALO_ID).length === 1);
+    check(`Le Metalo Home uses its exact approved locale and generic fallback (${locale})`,
+      card?.includes(t(`event.${LE_METALO_ID}.title`,locale)) &&
+      card?.includes(t(`event.${LE_METALO_ID}.summary`,locale).replaceAll("'", '&#039;')) &&
+      card?.includes('live-performance-category-fallback.webp'));
+    const detail = read(ROOT,`${locale === 'pt' ? 'pt/' : ''}${record.detail_page}index.html`);
+    check(`Le Metalo detail keeps the programme link and WebPage schema (${locale})`,
+      detail.includes(programme) && detail.includes(t(`event.${LE_METALO_ID}.detail.action_label`,locale)) &&
+      detail.includes('"@type": "WebPage"') && !detail.includes('"startDate"'));
+    const upcoming = home.split('<!-- BEGIN GENERATED UPCOMING EVENTS -->')[1]?.split('<!-- END GENERATED UPCOMING EVENTS -->')[0];
+    check(`Le Metalo stays outside finite Upcoming Events (${locale})`, !upcoming?.includes(LE_METALO_ID));
+  }
+  for (const state of ['withdrawn','draft']) {
+    const fixture = records.map(r => r.id === LE_METALO_ID ? {...r,publication_state:state} : r);
+    const selected = homePreviewRecords(fixture,'2026-12-11').map(r => r.id);
+    const expected = homePreviewRecords(records,'2026-12-11').map(r => r.id).filter(id => id !== LE_METALO_ID);
+    check(`Le Metalo ${state} is removed without backfill or incumbent reordering`,
+      !selected.includes(LE_METALO_ID) && JSON.stringify(selected) === JSON.stringify(expected));
   }
 }
 
