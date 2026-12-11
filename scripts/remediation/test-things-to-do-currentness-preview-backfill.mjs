@@ -72,7 +72,7 @@ const root = path.resolve(scriptDir, '..', '..');
 const BEFORE = '2026-10-01';
 const AFTER = '2026-10-02';
 // Roles, all drawn from the governed Home selection except UNSELECTED.
-// ACTIVE, EXPIRING, RETAINED and the two EVERGREEN records are selected by
+// ACTIVE, EXPIRING, RETAINED and the two incumbent EVERGREEN records are selected by
 // HOME_PREVIEW_IDS; UNSELECTED deliberately is not, and is the control that
 // proves a freed slot is never backfilled.
 const ACTIVE = 'cartinha-dholanda-mindelo-2026';
@@ -82,11 +82,11 @@ const UNSELECTED = '50-anos-de-memoria-criacao-e-resistencia';
 // Selected, evergreen and therefore current on both sides of every transition.
 const EVERGREEN = ['taverna-live-music', 'nautilus-live-music'];
 // Selected by HOME_PREVIEW_IDS, but published AFTER this fixture was written.
-// Each is a dated upcoming event, so in the sandbox it is current on BOTH sides
-// of the transition (retained, never expiring, never the control). It takes part
+// URDI is dated and Le Metalo is recurring; each is current on BOTH sides
+// of this fixture transition (retained, never expiring, never the control). Each takes part
 // only once its record exists in the repository, so the same test holds before
 // and after that record's publication.
-const PUBLISHED_AFTER_FIXTURE = ['urdi-2026-mindelo'];
+const PUBLISHED_AFTER_FIXTURE = ['urdi-2026-mindelo', 'le-metalo-live-music'];
 
 const TEXT_EXTENSIONS = new Set(['.css', '.html', '.js', '.json', '.md', '.mjs', '.svg', '.txt', '.xml', '.yaml', '.yml']);
 

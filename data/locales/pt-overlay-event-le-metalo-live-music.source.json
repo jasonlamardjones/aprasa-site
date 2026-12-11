@@ -1,0 +1,143 @@
+{
+  "event_id": "le-metalo-live-music",
+  "package_id": "aprasa-pt-le-metalo-live-music",
+  "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+  "project_09_status": "approved",
+  "revision_class": "ADDITIVE_EVENT_KEYS",
+  "owning_project": "Project 03",
+  "supplied_rows_approved": 13,
+  "review_required": 0,
+  "blocking_issue": null,
+  "rows": [
+    {
+      "key": "event.le-metalo-live-music.title",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Live Music at Le Metalo",
+      "pt": "Música ao vivo no Le Metalo",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.summary",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Recurring live music at Le Metalo restaurant in central Mindelo. Check the venue's current programme for performance dates and details.",
+      "pt": "Música ao vivo recorrente no restaurante Le Metalo, no centro do Mindelo. Consulte a programação atual do espaço para conhecer as datas e os detalhes das atuações.",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.display.status",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Recurring live music · Check the current programme for details",
+      "pt": "Música ao vivo recorrente · Consulte a programação atual para mais informações",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.display.meta",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde",
+      "pt": "Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.display.checked",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Checked 11 December 2026",
+      "pt": "Revisto em 11 de dezembro de 2026",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.card_action.label",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "View current programme",
+      "pt": "Ver programação atual",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.detail.body",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Recurring live music at Le Metalo restaurant in central Mindelo. Check the venue's current programme for performance dates and details.",
+      "pt": "Música ao vivo recorrente no restaurante Le Metalo, no centro do Mindelo. Consulte a programação atual do espaço para conhecer as datas e os detalhes das atuações.",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.detail.checked",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Checked 11 December 2026 against the approved current programme source.",
+      "pt": "Revisto em 11 de dezembro de 2026 com base na fonte aprovada da programação atual.",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.detail.action_label",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "View current programme",
+      "pt": "Ver programação atual",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.detail.fact.where.label",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Where",
+      "pt": "Onde",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.detail.fact.where.value_display",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde",
+      "pt": "Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.seo.description",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Recurring live music at Le Metalo restaurant in central Mindelo. Check the venue's current programme for performance dates and details.",
+      "pt": "Música ao vivo recorrente no restaurante Le Metalo, no centro do Mindelo. Consulte a programação atual do espaço para conhecer as datas e os detalhes das atuações.",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    },
+    {
+      "key": "event.le-metalo-live-music.seo.title",
+      "source_revision": "P09-PT-LE-METALO-LIVE-MUSIC-2026-12-11-r1",
+      "source_en": "Live Music at Le Metalo | A PRASA",
+      "pt": "Música ao vivo no Le Metalo | A PRASA",
+      "scope_status": "REQUIRED_FOR_PT_LAUNCH",
+      "identity_policy": "TRANSLATE_NORMALLY",
+      "record_id": "le-metalo-live-music",
+      "translation_status": "APPROVED"
+    }
+  ]
+}

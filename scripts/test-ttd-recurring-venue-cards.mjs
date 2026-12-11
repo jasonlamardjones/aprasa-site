@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 // Regression coverage for the EVERGREEN RECURRING-VENUE discovery cards
-// (Project 03 ruling, 16 September 2026): Taverna and Nautilus.
+// Project03: Taverna/Nautilus (16 September2026), Le Metalo (11 December2026).
 //
 // scripts/test-things-to-do-event-schema.mjs proves the validator enforces the
-// recurring-venue SHAPE. This file proves the shipped RESULT: what the two
+// recurring-venue SHAPE. This file proves the shipped RESULT: what the approved
 // records actually say, where they actually point, what media they actually
 // use, that both locales resolve from governed copy with no English fallback,
 // that the committed surfaces are exactly what the generator produces, and --
 // most importantly -- that none of the claims this card type exists to avoid
 // made it onto a public page.
 //
-// It also holds the standing negative assertions for the three venues that
-// remain on HOLD: CineMindelo must not be published, and neither Jazzy Bird
-// nor Le Metalo may appear on any Things-to-Do surface.
+// The CineMindelo and Jazzy Bird HOLD assertions remain. Project03 cleared
+// Le Metalo on11 December2026; its exact positive expectations are pinned below.
 //
 // Usage: node scripts/test-ttd-recurring-venue-cards.mjs
 
@@ -46,6 +45,7 @@ const SOURCE_MASTER = 'assets/card-media/things-to-do/source/A_PRASA_TTD_Fallbac
 const EXPECTED = {
   'taverna-live-music': {
     provider: 'Taverna',
+    checkedAt: '2026-09-16',
     sourceUrl: 'https://cvcultural.cv/eventos/agenda-semanal-musica-ao-vivo-na-taverna-11',
     actionUrl: 'https://www.facebook.com/TavernaMindelo',
     sourceType: 'third-party-cultural-schedule-listing',
@@ -66,6 +66,7 @@ const EXPECTED = {
   },
   'nautilus-live-music': {
     provider: 'Nautilus',
+    checkedAt: '2026-09-16',
     sourceUrl: 'https://cvcultural.cv/eventos/agenda-musica-ao-vivo-no-nautilus',
     actionUrl: 'https://www.facebook.com/Nautilus.Mindelo',
     sourceType: 'third-party-cultural-schedule-listing',
@@ -84,6 +85,27 @@ const EXPECTED = {
       checked: 'Revisto em 16 de setembro de 2026 com base na fonte aprovada da programação atual.',
     },
   },
+  'le-metalo-live-music': {
+    provider: 'Le Metalo',
+    checkedAt: '2026-12-11',
+    sourceUrl: 'https://lemetalo.cv/live-music-mindelo/',
+    actionUrl: 'https://lemetalo.cv/live-music-mindelo/',
+    sourceType: 'official-organizer-page',
+    en: {
+      title: 'Live Music at Le Metalo',
+      where: 'Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde',
+      body: "Recurring live music at Le Metalo restaurant in central Mindelo. Check the venue's current programme for performance dates and details.",
+      action: 'View current programme',
+      checked: 'Checked 11 December 2026 against the approved current programme source.',
+    },
+    pt: {
+      title: 'Música ao vivo no Le Metalo',
+      where: 'Le Metalo – Restaurante Musical · Rua Capitão Heitor de Azevedo, Mindelo, São Vicente, Cabo Verde',
+      body: 'Música ao vivo recorrente no restaurante Le Metalo, no centro do Mindelo. Consulte a programação atual do espaço para conhecer as datas e os detalhes das atuações.',
+      action: 'Ver programação atual',
+      checked: 'Revisto em 11 de dezembro de 2026 com base na fonte aprovada da programação atual.',
+    },
+  },
 };
 
 const ids = Object.keys(EXPECTED);
@@ -99,7 +121,7 @@ for (const id of ids) {
   check(`${id}: governed provider`, rec.provider === spec.provider, rec.provider);
   // The governed checked date, byte-exact. Nothing may derive it from a build
   // clock, a commit time, a file mtime or the source page.
-  check(`${id}: governed checked_at is 2026-09-16`, rec.checked_at === '2026-09-16', rec.checked_at);
+  check(`${id}: governed checked_at is ${spec.checkedAt}`, rec.checked_at === spec.checkedAt, rec.checked_at);
   check(`${id}: evidence source_url remains the approved source`, rec.source_url === spec.sourceUrl, rec.source_url);
   // Project 03 classified these sources on 17 September 2026. cvcultural.cv is
   // a THIRD-PARTY cultural agenda, not the venue's own channel, and the
@@ -131,14 +153,14 @@ for (const id of ids) {
   check(`${id}: shared category art is decorative (empty alt)`, rec?.media?.alt === '', JSON.stringify(rec?.media?.alt));
 }
 const venueManifest = ids.map((id) => manifest.records.find((m) => m.title === byId.get(id)?.media_manifest_title));
-check('both records resolve to exactly one media-manifest entry each', venueManifest.every(Boolean));
+check('each recurring record resolves to a media-manifest entry', venueManifest.every(Boolean));
 for (const entry of venueManifest.filter(Boolean)) {
   check(`manifest "${entry.title}": declared as A PRASA category media, not provider-authentic`,
     entry.media_type === 'aprasa-category' && entry.media_state === 'fallback-final',
     `${entry.media_type}/${entry.media_state}`);
   check(`manifest "${entry.title}": points at the shared asset`, entry.media_asset === SHARED_ASSET, entry.media_asset);
 }
-check('both manifest entries share one asset (it is a category fallback, not venue media)',
+check('all recurring manifest entries share one asset (it is a category fallback, not venue media)',
   new Set(venueManifest.filter(Boolean).map((m) => m.media_asset)).size === 1);
 
 // --- 3. EN/PT resolve from governed copy, with no English fallback ----------
@@ -177,7 +199,7 @@ for (const id of ids) {
     const want = spec[locale];
     check(`${rel}: renders the approved ${locale.toUpperCase()} title`, html.includes(`<h1>${want.title}</h1>`));
     check(`${rel}: renders the approved venue summary`, html.includes(want.where));
-    check(`${rel}: renders the approved evergreen description`, html.includes(want.body));
+    check(`${rel}: renders the approved evergreen description`, html.includes(want.body.replaceAll("'", '&#039;')));
     check(`${rel}: renders the approved outbound action label`, html.includes(want.action));
     check(`${rel}: renders the approved checked line`, html.includes(want.checked));
     check(`${rel}: links the exact approved durable provider destination`, html.includes(`href="${spec.actionUrl}"`));
@@ -237,7 +259,6 @@ for (const id of ids) {
 const HOLD = [
   ['CineMindelo', /cine\s*mindelo/i],
   ['Jazzy Bird', /jazzy/i],
-  ['Le Metalo', /metalo/i],
 ];
 const ttdSurfaces = [];
 for (const rec of events.records) {
@@ -366,7 +387,7 @@ check('the Movie Night / Cinema master is not committed',
 }
 
 // The superseded classification must not reappear anywhere in the corpus --
-// on these two records or on any record added later.
+// on these approved records or on any record added later.
 {
   const offenders = events.records
     .filter((r) => r.source_type === 'official-schedule-listing')
