@@ -163,6 +163,19 @@
       <p class="section-submission-note">Estás a organizar um evento ou atividade em Mindelo ou São Vicente? <a href="https://wa.me/message/GC3C5Q4MSF37I1" target="_blank" rel="noopener noreferrer">Envia à A PRASA para consideração</a>.</p>
 
       <div class="resource-grid things-grid">
+        <!-- BEGIN EMERGENCY EN-PT EVENT: abyssinia-catchupa-viola-e-bic-2026-12-12 -->
+        <template data-temporary-home-event="2026-12-13T01:00:00Z">
+          <article class="resource-card" data-emergency-event="abyssinia-catchupa-viola-e-bic-2026-12-12" data-emergency-expire-at="2026-12-13T01:00:00Z">
+            <div class="card-media"><img src="../assets/card-media/things-to-do/live-performance-category-fallback.webp" alt="" loading="lazy" width="1200" height="900"></div>
+            <p class="card-status"><time datetime="2026-12-12">12 de dezembro de 2026</time> · 13:00–16:00</p>
+            <h3>Catchupa, Viola e Bic</h3>
+            <p class="card-meta">Abyssínia – Mercearia &amp; Café Cultural · Alto Solarine, Mindelo, São Vicente</p>
+            <p>Almoço de cachupa tradicional, feita na lenha. Opção vegan disponível. Música acústica ao vivo.</p>
+            <p class="checked">Revisto em 11 de dezembro de 2026</p>
+          </article>
+        </template>
+        <!-- END EMERGENCY EN-PT EVENT: abyssinia-catchupa-viola-e-bic-2026-12-12 -->
+
         <!-- BEGIN EMERGENCY EN-PT EVENT: kutumbaia-edicao-03-2026 -->
         <!-- END EMERGENCY EN-PT EVENT: kutumbaia-edicao-03-2026 -->
 
@@ -846,6 +859,16 @@
       const until = Date.parse(card.getAttribute('data-emergency-expire-at'));
       if (Number.isFinite(until) && Date.now() >= until) card.remove();
     });
+    const notice = document.querySelector('template[data-temporary-home-event]');
+    if (notice) {
+      const until = Date.parse(notice.getAttribute('data-temporary-home-event'));
+      if (Number.isFinite(until) && Date.now() < until) {
+        notice.replaceWith(notice.content);
+        window.setTimeout(expire, Math.max(0, until - Date.now()));
+      } else {
+        notice.remove();
+      }
+    }
     expire();
     document.addEventListener('visibilitychange', expire);
   })();

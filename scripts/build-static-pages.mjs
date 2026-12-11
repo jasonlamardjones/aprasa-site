@@ -339,15 +339,20 @@ function buildPage({ name, enPath, ptPath, canonicalEn, canonicalPt, enHrefFromR
   ptSource = applyRuntimeStrings(ptSource, 'pt', runtimeKeysFor(name));
   ptSource = applyContactConfig(ptSource);
 
-  // The two founder-approved, time-limited EN/PT Home notices are an emergency
+  // Founder-approved, time-limited EN/PT Home notices are an emergency
   // exception to the canonical event generator. They are static Home cards,
   // not source_reference records; their public-safe PT text must not be inferred
   // by the generic EN-to-PT localizer. Import the exact PT fragment before the
   // no-silent-fallback check, while keeping normal generator slots untouched.
   // This fragment is localizable content only; no restricted evidence is copied.
   if (name === 'home') {
-    const fragment = fs.readFileSync(path.join(root, 'data/locales/pt-home-emergency-events-20261022.fragment.txt'), 'utf8');
-    for (const id of ['kutumbaia-edicao-03-2026', 'manxi-liliane-reis-exhibition-2026']) {
+    const octoberFragment = 'data/locales/pt-home-emergency-events-20261022.fragment.txt';
+    for (const [id, fragmentPath] of [
+      ['kutumbaia-edicao-03-2026', octoberFragment],
+      ['manxi-liliane-reis-exhibition-2026', octoberFragment],
+      ['abyssinia-catchupa-viola-e-bic-2026-12-12', 'data/locales/pt-home-emergency-abyssinia-20261212.fragment.txt'],
+    ]) {
+      const fragment = fs.readFileSync(path.join(root, fragmentPath), 'utf8');
       const begin = `<!-- BEGIN EMERGENCY EN-PT EVENT: ${id} -->`;
       const end = `<!-- END EMERGENCY EN-PT EVENT: ${id} -->`;
       const enStart = ptSource.indexOf(begin);
