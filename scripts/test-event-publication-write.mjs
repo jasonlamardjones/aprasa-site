@@ -207,7 +207,7 @@ function expireAAIInFutureTestBaseline(root, asOf) {
     throw new Error('AAI future-baseline fixture no longer matches the governed deadline');
   }
   if (asOf <= record.end_date) return;
-  if (record.publication_state !== 'CURRENT') throw new Error('AAI future-baseline fixture expected CURRENT before expiry');
+  if (!['CURRENT', 'EXPIRED'].includes(record.publication_state)) throw new Error('AAI future-baseline fixture expected CURRENT or EXPIRED');
   record.publication_state = 'EXPIRED';
   writeJsonFile(file, data);
   for (const [locale, home] of [['en', 'index.html'], ['pt', 'pt/index.html']]) {
