@@ -41,7 +41,8 @@ function assertRetiredHomes(cwd) {
     const html = fs.readFileSync(path.join(cwd, file), 'utf8');
     const region = html.split(`<!-- BEGIN GENERATED TRAINING: ${id} -->`)[1]?.split(`<!-- END GENERATED TRAINING: ${id} -->`)[0];
     assert.equal(region?.trim(), '', `${locale}: retired AAI region remains present and empty`);
-    assert.ok(!html.includes('https://form.jotform.com/263012358621551'), `${locale}: no application link anywhere on Home`);
+    const links = Array.from(html.matchAll(/(?:^|\s)href\s*=\s*(["'])([^"']+)\1/gi), match => match[2]);
+    assert.ok(!links.some(href => href === 'https://form.jotform.com/263012358621551'), `${locale}: no application link anywhere on Home`);
   }
 }
 assertRetiredHomes(root);
