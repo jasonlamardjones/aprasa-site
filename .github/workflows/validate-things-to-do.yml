@@ -83,6 +83,9 @@ jobs:
           expect_block automation/things-to-do/fixtures/blocked-media.json BLOCKED_MEDIA
           expect_block automation/things-to-do/fixtures/invalid-input.json INVALID_INPUT
 
+      - name: Bounded receipt and technical admission tests
+        run: node --test scripts/test-event-publication-admission.mjs
+
       - name: Validate Phase 1B guarded real-write workflow
         run: node scripts/test-event-publication-write.mjs
 

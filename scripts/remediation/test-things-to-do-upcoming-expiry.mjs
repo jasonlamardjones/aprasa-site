@@ -1,5 +1,6 @@
 // Synthetic owner receipts prove mechanics only; no factual or release approval.
 import test from 'node:test';
+import {isolateMinimalEventFixture} from '../lib/minimal-event-test-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,6 +21,7 @@ const receipt=r=>({event_id:r.id,owner:'PROJECT_25',project25_status:'approved',
 function fixture(endStart, onlyOne=false) {
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aprasa-upcoming-expiry-'));
  fs.cpSync(root,dir,{recursive:true,filter:p=>path.basename(p)!=='.git'});
+ isolateMinimalEventFixture(dir);
  const synthetic=[event('fixture-a',endStart,before),event('fixture-b',before,'2026-12-08'),event('fixture-c',before,'2026-12-08'),event('fixture-d',after,'2026-12-08')];
  if(onlyOne)synthetic.splice(1);
  const corpus=JSON.parse(read(dir,'data/things-to-do-events.json'));corpus.records.push(...synthetic);write(dir,'data/things-to-do-events.json',corpus);
@@ -31,7 +33,7 @@ function fixture(endStart, onlyOne=false) {
  build(before);
  return {dir,synthetic,records:corpus.records,build};
 }
-function inventory(dir) {const out=new Map();function walk(p=''){for(const e of fs.readdirSync(path.join(dir,p),{withFileTypes:true})){if(e.name==='.git')continue;const f=path.join(p,e.name);if(e.isDirectory())walk(f);else out.set(f,fs.readFileSync(path.join(dir,f)).toString('base64'));}}walk();return out;}
+function inventory(dir) {const out=new Map();function walk(p=''){for(const e of fs.readdirSync(path.join(dir,p),{withFileTypes:true})){if(e.name==='.git')continue;const f=path.posix.join(p,e.name);if(e.isDirectory())walk(f);else out.set(f,fs.readFileSync(path.join(dir,f)).toString('base64'));}}walk();return out;}
 const changed=(a,b)=>[...new Set([...a.keys(),...b.keys()])].filter(p=>a.get(p)!==b.get(p)).sort();
 const listItems=html=>new Map([...html.matchAll(/<li data-upcoming-event-id="([^"]+)">[\s\S]*?<\/li>/g)].map(m=>[m[1],m[0]]));
 for(const start of [before,'2026-12-04'])test(`actual validator and Phase 2B staged generation: ${start===before?'single day':'range'} expiry, retained items, fourth-item promotion`,()=>{
