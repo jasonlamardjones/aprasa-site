@@ -10,6 +10,7 @@ import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HOME_PREVIEW_IDS } from '../lib/things-to-do-collection.mjs';
 
 process.env.APRASA_QA_ALLOW_TEST_TARGET = '1';
 
@@ -430,22 +431,51 @@ await testCase('provenance maps Pages deployment states to the four provenance s
 // False-positive controls
 // ---------------------------------------------------------------------------
 await testCase('currentness date boundary drift warns, never errors', async (assert) => {
-  const drifted = targets.recordTargets.filter((record) => !record.expiredAtAsOf && record.endDate);
-  if (drifted.length === 0) {
-    assert(true, 'no dated records to drift');
-    return;
+  // Pin a real generator/QA scenario in a disposable fixture, even when no
+  // dated record currently occupies the curated Home preview in this checkout.
+  const dir = tempOut('drift-source');
+  try {
+    fs.cpSync(ROOT, dir, { recursive: true, filter: (src) =>
+      !['.git', 'node_modules'].includes(path.basename(src)) });
+    const eventsFile = path.join(dir, 'data', 'things-to-do-events.json');
+    const corpus = JSON.parse(fs.readFileSync(eventsFile, 'utf8'));
+    const sample = corpus.records.find((record) => HOME_PREVIEW_IDS.includes(record.id)
+      && record.kind === 'dated-event' && record.publication_state === 'published'
+      && record.presentation_profile !== 'minimal-event' && record.end_date
+      && !record.end_datetime && record.start_date <= COMMITTED_AS_OF);
+    if (!sample) throw new Error('Drift fixture needs a date-only curated event');
+    sample.end_date = COMMITTED_AS_OF;
+    fs.writeFileSync(eventsFile, JSON.stringify(corpus));
+    for (const locale of ['en', 'pt']) {
+      const generated = spawnSync(process.execPath, ['scripts/generate-things-to-do.mjs',
+        `--as-of=${COMMITTED_AS_OF}`, `--locale=${locale}`, '--write'], { cwd: dir, encoding: 'utf8' });
+      if (generated.status !== 0) throw new Error(generated.stderr || generated.stdout);
+    }
+    const dayAfter = new Date(`${COMMITTED_AS_OF}T00:00:00Z`);
+    dayAfter.setUTCDate(dayAfter.getUTCDate() + 1);
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import {run, exitCodeFor} from './scripts/qa/run-post-publication-qa.mjs';
+      import {startFixtureServer} from './scripts/qa/lib/qa-fixture-server.mjs';
+      const server = await startFixtureServer(new Map(), {root:process.cwd()});
+      try {
+        const {report,schemaErrors} = await run(['--mode=DAILY_LIGHTWEIGHT', '--base-url='+server.origin,
+          '--skip-browser','--skip-source','--out='+process.env.P04_DRIFT_OUT,
+          '--deployment-fixture='+process.env.P04_DRIFT_DEPLOY]);
+        console.log(JSON.stringify({drift:report.issues.filter(i=>i.code==='TTD_CURRENTNESS_DRIFT'),
+          errors:report.issues.filter(i=>['ERROR','CRITICAL'].includes(i.severity)).map(i=>i.code),
+          code:exitCodeFor(report,'error',schemaErrors)}));
+      } finally { await server.close(); }
+    `], { cwd: dir, encoding: 'utf8', timeout: 60000, env: { ...process.env,
+      APRASA_QA_TODAY: dayAfter.toISOString().slice(0, 10), P04_DRIFT_OUT: path.join(dir, 'qa-out'),
+      P04_DRIFT_DEPLOY: writeDeploymentFixture(dir, 'DEPLOYMENT_VERIFIED', { observedSha: 'a'.repeat(40) }) } });
+    if (result.status !== 0) throw new Error(result.error?.message || result.stderr || result.stdout);
+    const {drift, errors, code} = JSON.parse(result.stdout.trim().split('\n').at(-1));
+    assert(drift.some(issue => issue.evidence?.record_id === sample.id)
+      && drift.every(issue => issue.severity === 'WARNING' && issue.auto_remediation_candidate === true)
+      && errors.length === 0 && code === 0, `drift=${drift.length} errors=${JSON.stringify(errors)}`);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
   }
-  const dayAfter = new Date(`${drifted[0].endDate}T00:00:00Z`);
-  dayAfter.setUTCDate(dayAfter.getUTCDate() + 1);
-  const { report, schemaErrors } = await runAgainstFixture({ today: dayAfter.toISOString().slice(0, 10) });
-  const drift = report.issues.filter((issue) => issue.code === 'TTD_CURRENTNESS_DRIFT');
-  assert(
-    drift.length > 0
-      && drift.every((issue) => issue.severity === 'WARNING' && issue.auto_remediation_candidate === true)
-      && errorsIn(report).length === 0
-      && exitCodeFor(report, 'error', schemaErrors) === 0,
-    `drift=${drift.length} errors=${JSON.stringify(errorsIn(report).map((i) => i.code))}`
-  );
 });
 
 await testCase('base URL is pinned to production unless a loopback test target is explicitly unlocked', async (assert) => {
@@ -1878,8 +1908,8 @@ await testCase('W5 a republished hub empties the negative set and returns to pos
   const sandbox = republishedSandbox();
   try {
     const probe = spawnSync('node', ['--input-type=module', '-e', `
-      const { loadTargets, selectHttpRoutes, selectWithdrawnRoutes } = await import('${path.join(sandbox, 'scripts', 'qa', 'lib', 'qa-targets.mjs')}');
-      const targets = loadTargets('${sandbox}');
+      const { loadTargets, selectHttpRoutes, selectWithdrawnRoutes } = await import('./scripts/qa/lib/qa-targets.mjs');
+      const targets = loadTargets(process.cwd());
       const immediate = selectHttpRoutes(targets, 'IMMEDIATE_POST_DEPLOY').map((page) => page.route);
       process.stdout.write(JSON.stringify({
         withdrawn: selectWithdrawnRoutes(targets),

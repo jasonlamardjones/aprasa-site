@@ -299,10 +299,14 @@ export function reportFor(packet, result) {
     '',
     `- Source: approved packet (SHA-256 \`${result.packet_sha256}\`)`,
     '- Publication authority: approved',
-    '- Localization: Project 09-approved additive package; no generated translation',
+    isMinimal(packet.event)
+      ? '- Localization: Project 09-approved shared fixed EN/PT template; no per-event additive package or generated translation'
+      : '- Localization: Project 09-approved additive package; no generated translation',
     result.media_gate_open
       ? '- Media: manifest structurally valid; unresolved media records remain — NOT media-complete'
-      : '- Media: approved manifest and verified local asset',
+      : isMinimal(packet.event) && !packet.media?.local_asset
+        ? '- Media: approved governed generic fallback; no local event asset'
+        : '- Media: approved manifest and verified local asset',
     `- Currentness as of: ${packet.control.as_of}`,
     `- Validation: ${(result.validation_outcomes ?? []).filter((outcome) => outcome.passed).length} of ${(result.validation_outcomes ?? []).length} incumbent validators passed`,
     `- MEDIA GATE: ${mediaGateSummary(result.media_gate)}`,

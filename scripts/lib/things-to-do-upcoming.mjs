@@ -116,7 +116,7 @@ export function renderUpcoming(selection,locale,t,source) {
   for(const r of selection.records)for(const l of ['en','pt'])fixedMinimalValues(r,l,t,source);
   return `<section class="upcoming-events" aria-labelledby="upcoming-events-title">\n<h3 id="upcoming-events-title">${esc(heading[locale])}</h3>\n<ul>\n`+selection.records.map(r=>{
     const v=fixedMinimalValues(r,locale,t,source),prefix=locale==='pt'?'../':'';
-    return `<li data-upcoming-event-id="${esc(r.id)}"><div class="upcoming-event-media" aria-hidden="true"><img src="${prefix}assets/brand/A_PRASA_Symbol_v2_Primary_Green.svg" alt="" width="32" height="32"><span>${esc(v.mediaLabel)}</span><small>${esc(v.mediaNote)}</small></div><a href="${prefix}${esc(r.detail_page)}">${esc(v.title)}</a><dl><dt>${esc(v.dateLabel)}</dt><dd>${esc(v.date)}</dd><dt>${esc(v.locationLabel)}</dt><dd>${esc(v.venue)}<br>${esc(v.locality)}</dd></dl><p>${esc(v.checked)}</p><a href="${esc(r.source_url)}" rel="noopener noreferrer">${esc(v.sourceLabel)}</a></li>`;
+    return `<li data-upcoming-event-id="${esc(r.id)}"><div class="upcoming-event-media" aria-hidden="true"><img src="${prefix}assets/brand/A_PRASA_Symbol_v2_Primary_Green.svg" alt="" width="32" height="32"><span>${esc(v.mediaLabel)}</span><small>${esc(v.mediaNote)}</small></div><a href="${esc(r.detail_page)}">${esc(v.title)}</a><dl><dt>${esc(v.dateLabel)}</dt><dd>${esc(v.date)}</dd><dt>${esc(v.locationLabel)}</dt><dd>${esc(v.venue)}<br>${esc(v.locality)}</dd></dl><p>${esc(v.checked)}</p><a href="${esc(r.source_url)}" rel="noopener noreferrer">${esc(v.sourceLabel)}</a></li>`;
   }).join('\n')+'\n</ul>\n</section>';
 }
 export function replaceUpcoming(html,body) {

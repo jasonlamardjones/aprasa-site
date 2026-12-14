@@ -15,6 +15,8 @@ import {
   HOME_PREVIEW_IDS, THINGS_TO_DO_HUB_PUBLIC, collectionRecords, homePreviewRecords,
 } from './lib/things-to-do-collection.mjs';
 import { currentnessState as incumbentState } from './lib/things-to-do-currentness.mjs';
+import { inspectUpcomingRegion, loadUpcomingInputs, replaceUpcoming, renderUpcoming, selectUpcoming } from './lib/things-to-do-upcoming.mjs';
+import { t } from './lib/locale.mjs';
 import {
   currentnessState as universalState, isExpired, isPubliclyCurrent,
 } from './lib/things-to-do-universal-resolver.mjs';
@@ -150,9 +152,14 @@ try {
       }
     }
     const ordered = HOME_PREVIEW_IDS.filter(id => selected.includes(id));
+    const { clearances, template } = loadUpcomingInputs(sandbox);
+    const upcoming = selectUpcoming(candidate, clearances, day);
     for (const locale of ['en', 'pt']) {
       const home = homes[locale];
-      eq(stripGenerated(home, candidate.length), stripGenerated(baseline[locale], candidate.length),
+      eq(inspectUpcomingRegion(home).body, renderUpcoming(upcoming, locale, t, template),
+        locale + ' generated Upcoming region matches cleared selection');
+      eq(stripGenerated(replaceUpcoming(home, ''), candidate.length),
+        stripGenerated(replaceUpcoming(baseline[locale], ''), candidate.length),
         locale + ' non-generated Home content must be byte-identical');
       for (const [type, id] of [
         ['EMERGENCY EN-PT EVENT', MANXI],
