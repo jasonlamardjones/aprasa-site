@@ -9,10 +9,6 @@ export const TEMPLATE_REVISION='P09-PT-TTD-MINIMAL-EVENT-LISTING-2026-12-04-r1';
 export const HEADING_KEY='home.things.upcoming_events.heading';
 export const BEGIN='<!-- BEGIN GENERATED UPCOMING EVENTS -->';
 export const END='<!-- END GENERATED UPCOMING EVENTS -->';
-// P03-admitted event-specific reporting; P25 still binds the exact source and
-// facts. Technical compatibility only: never amend the P09 language package
-// or infer an organizer destination from a news article.
-const TECHNICAL_SOURCE_ROLES=Object.freeze({'news-agency-report':'event'});
 export const isMinimal=r=>r?.presentation_profile==='minimal-event';
 export const recordDigest=r=>createHash('sha256').update(canonicalize(r)).digest('hex');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -99,7 +95,6 @@ export function fixedMinimalValues(r,locale,t,source) {
   if(!day(r.start_date)||!day(r.end_date)||!day(r.checked_at))throw Error('MINIMAL_DATE_INVALID');
   if(!nonempty(r.location?.name)||!nonempty(r.location?.locality))throw Error('MINIMAL_VERIFIED_LOCALITY_REQUIRED');
   const roles=Object.entries(template.sourceTypes).filter(([,types])=>types.includes(r.source_type)).map(([role])=>role);
-  if(typeof r.source_type==='string'&&Object.hasOwn(TECHNICAL_SOURCE_ROLES,r.source_type))roles.push(TECHNICAL_SOURCE_ROLES[r.source_type]);
   if(roles.length!==1)throw Error('MINIMAL_SOURCE_DESTINATION_UNCLASSIFIED');
   // source_type is part of the P25-bound canonical record, not inferred by
   // translating a URL. Reject a contradictory organizer claim for the known

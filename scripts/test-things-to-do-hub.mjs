@@ -26,7 +26,6 @@
 // Usage: node scripts/test-things-to-do-hub.mjs
 
 import fs from 'node:fs';
-import { isolateMinimalEventFixture } from './lib/minimal-event-test-fixture.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,7 +51,6 @@ function check(name, ok, detail = '') {
 function sandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aprasa-hub-test-'));
   fs.cpSync(ROOT, dir, { recursive: true, filter: (src) => !src.includes(`${path.sep}.git`) });
-  isolateMinimalEventFixture(dir);
   return dir;
 }
 
@@ -697,7 +695,7 @@ function publishFiftyAnosFixture(dir) {
       const file = `${prefix}things-to-do/eclipse-yuran-henrique/index.html`;
       const html = read(dir, file);
       const href = html.match(/<nav class="breadcrumb"[\s\S]*?<a href="([^"]+)"/)[1];
-      const resolved = new URL(href, new URL(file, 'https://aprasa.org/')).pathname;
+      const resolved = `/${path.relative(dir, path.resolve(path.dirname(path.join(dir, file)), href))}/`;
       check(`${expected} is where the ${prefix ? 'PT' : 'EN'} detail return control resolves`, resolved === expected, `got ${resolved}`);
       check(`${prefix || 'EN'} detail return control is not a Home fragment`, !href.includes('#'));
     }
@@ -1128,7 +1126,6 @@ for (const state of ['expired', 'withdrawn', 'draft']) {
     // only once its record is carried; Le Metalo adds its own exact EN/PT pair.
     const urdiCarried = JSON.parse(fs.readFileSync(path.join(root, EVENTS), 'utf8')).records.some((record) => record.id === URDI_ID);
     const leMetaloCarried = JSON.parse(fs.readFileSync(path.join(root, EVENTS), 'utf8')).records.some((record) => record.id === LE_METALO_ID);
-    // This sandbox has already removed unrelated minimal-event records.
     const expectedPages = 30 + (urdiCarried ? 2 : 0) + (leMetaloCarried ? 2 : 0);
     check(`${label}: ${expectedPages} detail pages are covered (${expectedPages / 2} EN + ${expectedPages / 2} PT)`, pages.length === expectedPages, String(pages.length));
     const bad = [];
