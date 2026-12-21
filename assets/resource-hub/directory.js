@@ -2324,8 +2324,24 @@ function refreshControls(pool){
     o.textContent=ui[keys[i]||'any_cost'][lang]+(i?' ('+n+')':'')
   })
  }
- const tags=[['q',q.trim()&&'“'+esc(q.trim())+'”'],['duration',duration&&u(ds[duration])],['cost',cost&&u(cost)],['instruction',instruction&&u('ui.portuguese')]].filter(x=>x[1])
- $('#applied').innerHTML=tags.map(([k,name])=>`<button data-action="remove" data-key="${k}" aria-label="${name} ×">${name} <span>×</span></button>`).join('')
+ const tags=[
+  ['q',q.trim() && '“'+q.trim()+'”'],
+  ['duration',duration && ui[ds[duration]][lang]],
+  ['cost',cost && ui[cost][lang]],
+  ['instruction',instruction && ui['ui.portuguese'][lang]]
+ ]
+ // Keep the search term as plain text in both the chip and its accessible name.
+ $('#applied').replaceChildren(...tags.filter(([,name])=>name).map(([key,name])=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.dataset.action='remove'
+  button.dataset.key=key
+  button.setAttribute('aria-label',name+' ×')
+  const cross=document.createElement('span')
+  cross.textContent='×'
+  button.append(name+' ',cross)
+  return button
+ }))
 }
 function relations(d){
  const targets=d.parent?items.filter(x=>x.id===d.parent):items.filter(x=>x.parent===d.id)
