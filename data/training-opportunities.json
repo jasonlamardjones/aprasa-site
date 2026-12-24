@@ -595,12 +595,7 @@
         "checked": {
           "locale_key": "training.record.iefp-pepe.checked"
         },
-        "action": {
-          "href": "https://pepe.iefp.cv/frontend/web/index.php/pt/site",
-          "label": {
-            "locale_key": "training.record.iefp-pepe.card_action"
-          }
-        }
+        "action": null
       },
       "detail": {
         "action_tags": null,
@@ -619,12 +614,7 @@
         "checked": {
           "locale_key": "training.record.iefp-pepe.detail_checked"
         },
-        "action": {
-          "href": "https://pepe.iefp.cv/frontend/web/index.php/pt/site",
-          "label": {
-            "locale_key": "training.record.iefp-pepe.action"
-          }
-        }
+        "action": null
       }
     },
     {
@@ -663,7 +653,7 @@
           "locale_key": "training.record.iefp-training.checked"
         },
         "action": {
-          "href": "https://iefp.cv/",
+          "href": "https://iefp.gov.cv/ofertas",
           "label": {
             "locale_key": "training.record.iefp-training.action"
           }
@@ -697,7 +687,7 @@
           "locale_key": "training.record.iefp-training.detail_checked"
         },
         "action": {
-          "href": "https://iefp.cv/",
+          "href": "https://iefp.gov.cv/ofertas",
           "label": {
             "locale_key": "training.record.iefp-training.action"
           }
